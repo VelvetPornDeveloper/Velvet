@@ -1,0 +1,55 @@
+name: Site list
+description: Suggest a new site, or report a dead, moved or misgrouped one.
+labels: [site-list]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Suggest a site for the list (`src/data/sites.js`). Only legal adult sites with adult performers are added.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind
+      options:
+        - Add a new site
+        - Site is dead
+        - Site has moved to a new address
+        - Site is in the wrong group
+    validations:
+      required: true
+  - type: input
+    id: name
+    attributes:
+      label: Site name
+    validations:
+      required: true
+  - type: textarea
+    id: addresses
+    attributes:
+      label: Address(es)
+      description: The site's address, its mirrors, and for a moved site the old and the new address.
+      placeholder: |
+        https://example.site/
+        mirror: example-mirror.to
+    validations:
+      required: true
+  - type: dropdown
+    id: group
+    attributes:
+      label: Group
+      description: For a new site, or the group a misgrouped site belongs in.
+      options:
+        - adultTubes (Tube Sites)
+        - adultFull (Full-Length Videos)
+        - jav (JAV)
+        - hentai (Hentai)
+        - adultLgbt (Gay & Trans)
+        - adultVr (VR)
+        - liveCams (Live Cams)
+        - other (Other)
+        - Not sure
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: Anything else about the site.

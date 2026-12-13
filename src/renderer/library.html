@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src https: http: data:; script-src 'self'">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="page-library">
+<nav class="lib-side">
+  <h2 class="section-title" data-t="library"></h2>
+  <button class="lib-nav" data-list="continue" data-icon="playCircle"><span data-t="continueWatching"></span> <span class="lib-count" id="continueCount"></span></button>
+  <button class="lib-nav" data-list="saved" data-icon="bookmark"><span data-t="savedFilms"></span> <span class="lib-count" id="savedCount"></span></button>
+  <button class="lib-nav" data-list="history" data-icon="history"><span data-t="history"></span> <span class="lib-count" id="historyCount"></span></button>
+  <button class="lib-nav" data-list="stats" data-icon="stats"><span data-t="stats"></span></button>
+  <h2 class="section-title" data-t="playlists"></h2>
+  <div id="playlistNav"></div>
+  <button id="newPlaylist" class="btn-secondary" data-icon="plus"><span data-t="newPlaylist"></span></button>
+  <button id="importPlaylist" class="btn-secondary" data-icon="import"><span data-t="playlistImport"></span></button>
+  <p id="importStatus" class="desc import-status" hidden></p>
+</nav>
+<main class="lib-main">
+  <header class="lib-head">
+    <h1 id="title"></h1>
+    <input id="renameInput" class="rename-input" hidden maxlength="80">
+    <span class="spacer"></span>
+    <button id="playAll" class="btn-primary" hidden data-icon="play"><span data-t="play"></span></button>
+    <button id="retryPending" class="btn-secondary" hidden></button>
+    <button id="exportPlaylist" class="btn-secondary" hidden data-icon="download"><span data-t="playlistExport"></span></button>
+    <button id="rename" class="btn-secondary" data-t="rename" hidden></button>
+    <button id="delete" class="btn-secondary" data-t="deletePlaylist" hidden></button>
+    <button id="clearHistory" class="btn-secondary" data-t="clearHistory" hidden></button>
+    <button id="clearStats" class="btn-secondary" data-t="clearStats" hidden></button>
+  </header>
+  <p id="empty" class="empty" data-t="libraryEmpty" hidden></p>
+  <div id="grid" class="result-grid"></div>
+  <div id="stats" class="stats" hidden></div>
+</main>
+<script src="scripts/icons.js"></script>
+<script src="scripts/shared.js"></script>
+<script src="scripts/library.js"></script>
+</body>
+</html>

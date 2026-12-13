@@ -1,0 +1,189 @@
+/* ==================== Settings window: layout ==================== */
+
+/* Side navigation + scrolling cards; the nav highlights the card in view (settings.js) */
+.page-settings { overflow: hidden; }
+.settings-layout { display: flex; height: 100vh; }
+.settings-nav {
+  flex: none;
+  width: 210px;
+  padding: 24px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background: var(--surface);
+  border-inline-end: 1px solid var(--border);
+  overflow-y: auto;
+  h1 { margin: 0 10px 16px; font-size: 20px; font-weight: 600; }
+}
+.settings-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: var(--radius);
+  color: var(--text-muted);
+  text-decoration: none;
+  transition: background .12s, color .12s;
+  &:hover { background: var(--surface-hover); color: var(--text); }
+  &.active { background: var(--accent); color: #fff; }
+}
+.settings-icon { width: 18px; display: inline-flex; justify-content: center; font-size: 15px; }
+.page-dialog .settings-main {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  height: 100vh;
+  overflow-y: auto;
+  padding: 24px 28px 0;
+  gap: 18px;
+  scroll-behavior: smooth;
+  scroll-padding-top: 16px;
+}
+
+.card {
+  flex: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  h2 {
+    margin: 0;
+    padding: 14px 18px 10px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .02em;
+    color: var(--text);
+  }
+  /* Controls stand out from the card */
+  .btn-secondary {
+    background: var(--bg); border: 1px solid var(--border-strong); height: 32px; padding: 0 14px;
+    &:hover:not(:disabled) { background: var(--surface-hover); }
+  }
+  .text-input, select, .profile-list, .site-tree { background: var(--bg); }
+}
+.card-body { display: flex; flex-direction: column; }
+
+/* One setting per row: text on the left, its control on the right */
+.setting-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 18px;
+  border-top: 1px solid var(--border);
+  cursor: default;
+  .desc { color: var(--text-faint); font-size: 12px; line-height: 1.45; }
+  select { flex: none; min-width: 170px; max-width: 240px; }
+}
+label.setting-row { cursor: pointer; }
+.setting-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.setting-name { color: var(--text); }
+.setting-stack {
+  flex-direction: column; align-items: stretch; gap: 10px;
+  > .text-input { width: 100%; }
+}
+.setting-inner { padding: 4px 0; border-top: 0; }
+.lock-options { display: flex; flex-direction: column; gap: 10px; }
+
+/* Checkbox drawn as a switch */
+.switch {
+  appearance: none;
+  flex: none;
+  position: relative;
+  width: 38px;
+  height: 22px;
+  margin: 0;
+  border-radius: 11px;
+  background: var(--border-strong);
+  cursor: pointer;
+  transition: background .15s;
+  &::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    inset-inline-start: 3px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .3);
+    transition: transform .15s;
+  }
+  &:checked { background: var(--accent); }
+  &:checked::after { transform: translateX(16px); }
+}
+:dir(rtl) .switch:checked::after { transform: translateX(-16px); }
+.switch:focus-visible { outline: 2px solid var(--accent-hover); outline-offset: 2px; }
+
+.page-settings .dialog-footer { margin-top: auto; padding: 12px 0 16px; }
+
+/* Narrow window: navigation becomes a row of tabs on top */
+@media (max-width: 640px) {
+  .settings-layout { flex-direction: column; }
+  .settings-nav { width: auto; flex-direction: row; padding: 10px; overflow-x: auto; border-inline-end: 0; border-bottom: 1px solid var(--border); }
+  .settings-nav h1 { display: none; }
+  .settings-link span:last-child { white-space: nowrap; }
+  .page-dialog .settings-main { height: auto; flex: 1; padding: 16px 16px 0; }
+}
+
+/* ==================== Settings window: enable / disable groups and sites. ==================== */
+
+.site-tree, .profile-list { display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: var(--radius); }
+.site-group-row + .site-group-row, .profile-row + .profile-row { border-top: 1px solid var(--border); }
+.site-group-row {
+  summary {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    cursor: pointer;
+    list-style: none;
+    &::before { content: '▸'; color: var(--text-faint); width: 10px; }
+    input { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
+    .lib-count { margin-inline-start: auto; }
+  }
+  &[open] summary::before { content: '▾'; }
+}
+.site-list { padding: 2px 10px 8px 46px; display: flex; flex-direction: column; gap: 6px; }
+.site-row {
+  align-items: center; gap: 10px;
+  input { width: 16px; height: 16px; margin: 0; }
+  .desc { margin: 0; margin-inline-start: auto; }
+  &.off { opacity: .5; }
+}
+
+/* ==================== Settings: site health ==================== */
+
+.health-row {
+  display: flex; align-items: center; gap: 10px;
+  /* One line: the buttons keep their width, the status text gives way (cut with "…", full text
+     on hover) */
+  & button { white-space: nowrap; flex-shrink: 0; }
+  & #healthStatus { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
+.health { font-size: 11px; white-space: nowrap; }
+.health-down { color: #e5534b; }
+.health-moved { color: #d4a72c; }
+
+/* ==================== Settings: profiles and backup ==================== */
+
+.row-actions .text-input { flex: 1; min-width: 160px; }
+.profile-row {
+  display: flex; align-items: center; gap: 8px; padding: 6px 10px;
+  &.active .profile-name { color: var(--accent-hover); font-weight: 600; }
+  button { height: 28px; }
+}
+.profile-name { flex: 1; }
+
+/* ==================== PIN prompt and parental lock ==================== */
+
+.pin-main {
+  gap: 12px;
+  h1 { font-size: 18px; }
+}
+.pin-form { display: flex; flex-direction: column; gap: 8px; flex: 1; }
+.pin-input { height: 44px; font-size: 22px; letter-spacing: .4em; text-align: center; }
+.pin-error { min-height: 18px; margin: 0; color: #e5534b; font-size: 12px; }
+.lock-groups {
+  display: flex; flex-wrap: wrap; gap: 6px;
+  .chip.on::before { content: '🔒 '; }
+}

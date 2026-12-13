@@ -1,0 +1,119 @@
+{
+  "name": "velvet",
+  "version": "1.0.0",
+  "description": "Adult video site browser that blocks popups and ads",
+  "main": "src/main/index.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/*.test.js",
+    "test:e2e": "electron test/e2e/smoke.js",
+    "dist": "electron-builder",
+    "dist:linux": "electron-builder --linux AppImage deb",
+    "dist:win": "electron-builder --win nsis portable --x64 --arm64",
+    "dist:mac": "electron-builder --mac dmg zip --x64 --arm64",
+    "dist:mac-zip": "electron-builder --mac zip --x64 --arm64 -c.mac.identity=null",
+    "dist:all": "npm run dist:linux && npm run dist:win && npm run dist:mac-zip"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@ghostery/adblocker-electron": "^2.20.3",
+    "cross-fetch": "^4.1.0",
+    "electron-updater": "^6.8.11"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  },
+  "author": {
+    "name": "Velvet",
+    "email": "velvet@example.com"
+  },
+  "homepage": "https://example.com/velvet",
+  "build": {
+    "appId": "app.velvet.browser",
+    "productName": "Velvet",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "AudioVideo",
+      "icon": "build/icon.png",
+      "executableName": "velvet",
+      "syncDesktopName": true
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
+      "category": "public.app-category.entertainment",
+      "icon": "build/icon.png",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "${productName}-${version}-win-setup-${arch}.${ext}",
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Velvet"
+    },
+    "artifactName": "${productName}-${version}-${os}-${arch}.${ext}",
+    "portable": {
+      "artifactName": "${productName}-${version}-win-portable.${ext}"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "VelvetPornDeveloper",
+        "repo": "Velvet"
+      }
+    ]
+  },
+  "desktopName": "velvet.desktop",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/VelvetPornDeveloper/Velvet.git"
+  }
+}

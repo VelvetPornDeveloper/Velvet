@@ -1,0 +1,77 @@
+name: Bug report
+description: Something in Velvet does not work as it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. Please check the [open issues](https://github.com/VelvetPornDeveloper/Velvet/issues) first.
+        A site that is down or has moved is not an app bug: use the "Site list" form instead.
+  - type: input
+    id: version
+    attributes:
+      label: App version
+      description: Shown in the About window.
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - Windows
+        - macOS
+        - Linux
+    validations:
+      required: true
+  - type: input
+    id: os-version
+    attributes:
+      label: OS version
+      placeholder: "Windows 11 24H2, macOS 15.2, Ubuntu 24.04..."
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: Installed with
+      options:
+        - Installer (Windows setup / macOS dmg)
+        - AppImage
+        - deb
+        - Other (portable, zip, built from source...)
+    validations:
+      required: true
+  - type: input
+    id: site
+    attributes:
+      label: Site (optional)
+      description: The site name as shown in the app, if the problem happens on one site.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open ...
+        2. Click ...
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots (optional)
+      description: Remove anything personal (file paths, account names) before posting.

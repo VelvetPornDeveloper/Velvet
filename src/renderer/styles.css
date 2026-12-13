@@ -1,0 +1,10 @@
+/* Velvet: the one stylesheet every renderer page links. The rules live in styles/, by area;
+   the import order is the cascade order (base first). */
+@import url("styles/base.css");
+@import url("styles/cards.css");
+@import url("styles/dialogs.css");
+@import url("styles/toolbar.css");
+@import url("styles/search.css");
+@import url("styles/library.css");
+@import url("styles/settings.css");
+@import url("styles/palette.css");

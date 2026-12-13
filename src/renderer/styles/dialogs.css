@@ -1,0 +1,82 @@
+/* ==================== Dialog windows (settings, about). ==================== */
+
+.page-dialog {
+  main {
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    min-height: 100vh;
+  }
+  select { height: 34px; }
+  .dialog-footer {
+    position: sticky;
+    bottom: 0;
+    background: var(--bg);
+    padding: 12px 0 0;
+    border-top: 1px solid var(--border);
+  }
+}
+
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field-name { color: var(--text-muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+
+.check {
+  display: flex; gap: 12px; align-items: flex-start; cursor: pointer;
+  input { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--accent); flex: none; }
+}
+
+.dialog-footer { margin-top: auto; display: flex; justify-content: flex-end; gap: 8px; }
+
+.text-input {
+  height: 34px;
+  padding: 0 10px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  font: inherit;
+}
+
+/* ==================== About window. ==================== */
+
+.about-head { display: flex; align-items: center; gap: 14px; }
+.logo { width: 56px; height: 56px; flex: none; }
+.about-head p { margin: 4px 0 0; color: var(--text-muted); line-height: 1.4; }
+.info {
+  display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 0;
+  dt { color: var(--text-faint); }
+  dd { margin: 0; font-variant-numeric: tabular-nums; }
+}
+.update-row, .row-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.update-row #updateStatus { color: var(--text-faint); }
+.update-notes {
+  white-space: pre-wrap;
+  max-height: 180px;
+  overflow-y: auto;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text-muted);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 8px 10px;
+}
+
+/* ==================== About: keyboard shortcuts ==================== */
+
+.keys dt { white-space: nowrap; }
+kbd {
+  display: inline-block;
+  min-width: 20px;
+  padding: 1px 5px;
+  border: 1px solid var(--border-strong);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  font: 11px/1.4 inherit;
+  text-align: center;
+  color: var(--text);
+  background: var(--surface);
+}
+
+.sync-status { overflow-wrap: anywhere; }

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="page-dialog">
+<main>
+  <div class="about-head">
+    <svg class="logo" viewBox="0 0 1024 1024" aria-hidden="true">
+      <defs>
+        <radialGradient id="logoVelvet" cx="30%" cy="22%" r="95%"><stop offset="0" stop-color="#8e1238"/><stop offset="0.45" stop-color="#5a0a26"/><stop offset="1" stop-color="#22030f"/></radialGradient>
+        <linearGradient id="logoGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe7b0"/><stop offset="0.5" stop-color="#f2b866"/><stop offset="1" stop-color="#c47a35"/></linearGradient>
+      </defs>
+      <rect x="64" y="64" width="896" height="896" rx="200" fill="url(#logoVelvet)"/>
+      <path d="M286 286 L400 286 L512 612 L624 286 L738 286 L566 742 L458 742 Z" fill="url(#logoGold)"/>
+    </svg>
+    <div>
+      <h1 id="name"></h1>
+      <p data-t="aboutDesc"></p>
+    </div>
+  </div>
+  <dl class="info">
+    <dt data-t="version"></dt><dd id="version"></dd>
+    <dt></dt><dd class="update-row"><button id="checkUpdate" class="btn-secondary" data-t="updateCheck"></button> <span id="updateStatus" role="status"></span> <button id="openUpdate" class="btn-primary" data-t="updateDownload" hidden></button></dd>
+    <dt></dt><dd><div id="updateNotes" class="update-notes" hidden></div></dd>
+    <dt data-t="sitesLabel"></dt><dd id="sites"></dd>
+    <dt>Electron</dt><dd id="electron"></dd>
+    <dt>Chromium</dt><dd id="chrome"></dd>
+    <dt>Node.js</dt><dd id="node"></dd>
+  </dl>
+  <section class="field">
+    <span class="field-name" data-t="shortcuts"></span>
+    <dl class="info keys">
+      <dt><kbd>Ctrl</kbd> + <kbd>←</kbd> <kbd>→</kbd></dt><dd data-t="shortcutSeek"></dd>
+      <dt><kbd>Ctrl</kbd> + <kbd>↑</kbd> <kbd>↓</kbd></dt><dd data-t="shortcutVolume"></dd>
+      <dt><kbd>Ctrl</kbd> + <kbd>[</kbd> <kbd>]</kbd></dt><dd data-t="shortcutSpeed"></dd>
+      <dt><kbd>Ctrl</kbd> + <kbd>\</kbd></dt><dd data-t="shortcutSpeedReset"></dd>
+      <dt><kbd>Ctrl</kbd> + <kbd>Space</kbd></dt><dd data-t="shortcutPlayPause"></dd>
+      <dt><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd></dt><dd data-t="pip"></dd>
+      <dt><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>M</kbd></dt><dd data-t="miniPlayer"></dd>
+      <dt><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd></dt><dd data-t="sleepTimer"></dd>
+      <dt><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Del</kbd></dt><dd data-t="panicKey"></dd>
+      <dt><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>F</kbd></dt><dd data-t="findSimilar"></dd>
+      <dt><kbd>Ctrl</kbd> + <kbd>P</kbd></dt><dd data-t="palette"></dd>
+      <dt><kbd>Ctrl</kbd> + <kbd>K</kbd></dt><dd data-t="search"></dd>
+      <dt><kbd>Ctrl</kbd> + <kbd>L</kbd></dt><dd data-t="library"></dd>
+      <dt><kbd>Ctrl</kbd> + <kbd>D</kbd></dt><dd data-t="toggleFavorite"></dd>
+    </dl>
+  </section>
+  <section class="field coffee">
+    <span class="field-name" data-icon="coffee"><span data-t="buyCoffee"></span></span>
+    <p class="desc" data-t="buyCoffeeDesc"></p>
+    <dl class="info">
+      <dt>Ethereum</dt><dd><code class="wallet" id="walletEth">0x3004EAae92228F5aa64DbCaCba2dAC150a1dD328</code> <button type="button" class="btn-secondary copy" data-copy="walletEth" data-t="copy"></button></dd>
+      <dt>Bitcoin</dt><dd><code class="wallet" id="walletBtc">3QcjBcSeupxHy31U7e6nvpFWscgdrtNjNF</code> <button type="button" class="btn-secondary copy" data-copy="walletBtc" data-t="copy"></button></dd>
+    </dl>
+  </section>
+  <footer class="dialog-footer"><button id="close" class="btn-primary" data-t="close"></button></footer>
+</main>
+<script src="scripts/icons.js"></script>
+<script src="scripts/shared.js"></script>
+<script src="scripts/about.js"></script>
+</body>
+</html>

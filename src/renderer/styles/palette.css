@@ -1,0 +1,46 @@
+/* ==================== Command palette ==================== */
+
+.page-palette { background: transparent; height: 100vh; overflow: hidden; }
+.palette {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.palette-input {
+  height: 48px;
+  padding: 0 16px;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 16px;
+  outline: none;
+}
+.palette-list { list-style: none; margin: 0; padding: 6px; overflow-y: auto; flex: 1; }
+.palette-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: var(--radius);
+  cursor: pointer;
+  &.sel { background: var(--surface); }
+  kbd { margin-inline-start: auto; }
+}
+.palette-icon { width: 20px; text-align: center; flex: none; }
+.palette-label {
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  b { color: var(--accent-hover); font-weight: 700; }
+}
+.palette-sub {
+  color: var(--text-faint); font-size: 12px; margin-inline-start: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 45%;
+  /* Shortcut hints sit at the right edge (after the sub text when there is one) */
+  + kbd { margin-inline-start: 8px; }
+}
+.palette-foot { padding: 6px 12px; border-top: 1px solid var(--border); }

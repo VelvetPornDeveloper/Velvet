@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="page-toolbar">
+<div class="bar">
+  <button id="miniExit" class="mini-exit" data-t="miniExit" data-k="Ctrl+Shift+M" data-icon="miniExit"></button>
+  <div class="nav">
+    <button id="back" data-t="back" data-k="Alt+←" data-icon="back"></button>
+    <button id="forward" data-t="forward" data-k="Alt+→" data-icon="forward"></button>
+    <button id="reload" data-t="reload" data-k="F5" data-icon="reload"></button>
+    <button id="reloadClean" data-t="reloadClean" data-k="Ctrl+F5" data-icon="clean"></button>
+    <button id="home" data-t="home" data-icon="home"></button>
+    <button id="results" class="results-btn" data-t="backToResults" data-k="Alt+←" hidden></button>
+  </div>
+  <div class="sep"></div>
+  <form id="searchForm" class="bar-search" role="search">
+    <span class="bar-search-icon" aria-hidden="true" data-icon="search"></span>
+    <input id="searchInput" type="search" autocomplete="off" spellcheck="false"
+      data-t-placeholder="searchPlaceholder" data-t="search" data-k="Ctrl+K" list="recentSearches">
+    <datalist id="recentSearches"></datalist>
+  </form>
+  <button id="prev" data-t="prevSite" data-k="Ctrl+PageUp" data-icon="chevronLeft"></button>
+  <select id="sites" data-t="selectSite"></select>
+  <button id="next" data-t="nextSite" data-k="Ctrl+PageDown" data-icon="chevronRight"></button>
+  <button id="library" class="icon-btn" data-t="library" data-k="Ctrl+L" data-icon="library"></button>
+  <button id="savePage" class="icon-btn" data-t="savePage" data-k="Ctrl+S" data-icon="bookmark"></button>
+  <button id="pip" class="icon-btn" data-t="pip" data-k="Ctrl+Shift+P" data-icon="pip"></button>
+  <button id="mini" class="icon-btn" data-t="miniPlayer" data-k="Ctrl+Shift+M" data-icon="mini"></button>
+  <button id="sleep" class="icon-btn sleep-btn" data-t="sleepTimer" data-k="Ctrl+Shift+S" data-icon="moon"><span id="sleepLeft" class="sleep-left" hidden></span></button>
+  <button id="fav" class="icon-btn fav" data-t="toggleFavorite" data-k="Ctrl+D" data-icon="star"></button>
+  <span id="count" class="count"></span>
+  <div class="sep"></div>
+  <div id="plist" class="plist" hidden>
+    <button id="plPrev" data-t="playlistPrev" data-k="Ctrl+Shift+←" data-icon="prev"></button>
+    <span id="plName" class="plist-name"></span>
+    <button id="plNext" data-t="playlistNext" data-k="Ctrl+Shift+→" data-icon="next"></button>
+  </div>
+  <div class="tabs" id="favs"></div>
+  <span id="toast" class="toast" role="status" hidden></span>
+  <div class="spin" id="spin"></div>
+  <button id="gear" class="icon-btn" data-t="settings" data-k="Ctrl+," data-icon="settings"></button>
+</div>
+<script src="scripts/icons.js"></script>
+<script src="scripts/shared.js"></script>
+<script src="scripts/toolbar.js"></script>
+</body>
+</html>

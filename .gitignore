@@ -1,0 +1,11 @@
+node_modules/
+dist/
+# Google Analytics credentials (see src/data/analytics.js)
+src/data/analytics.local.json
+
+# Local Claude Code settings
+.claude/settings.local.json
+JULES_REPORT.md
+.codex/
+.claude/
+.claudecode/

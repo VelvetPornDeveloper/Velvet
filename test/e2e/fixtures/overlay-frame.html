@@ -1,0 +1,18 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Player frame</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; }
+  #ad { position: absolute; left: 35%; top: 25%; width: 30%; height: 50%; text-align: center; }
+  #arrow { width: 120px; height: 160px; margin: 0 auto; background: #4a90e2; }
+  #dl { display: inline-block; margin-top: 16px; padding: 10px 50px; background: #2a2; color: #000; }
+  #x { position: absolute; top: 0; right: 0; width: 14px; height: 14px; color: #fff; cursor: pointer; font: 12px sans-serif; }
+</style></head>
+<body>
+<!-- A player frame before playback (no video yet) with an ad on top, like the "Download" arrow ads:
+     its close mark is a plain span; the Download link leads away and must not be clicked -->
+<div id="ad">
+  <div id="arrow"></div>
+  <a id="dl" href="https://ads.example/download" target="_blank" onclick="document.body.dataset.dl = 'clicked'; return false">Download</a>
+  <span id="x" onclick="document.getElementById('ad').remove()">×</span>
+</div>
+</body></html>

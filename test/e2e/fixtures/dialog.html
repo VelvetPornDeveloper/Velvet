@@ -1,0 +1,16 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Dialog</title></head>
+<body>
+<!-- An ad script's trick: take the untouched confirm() of a fresh about:blank frame, past any
+     override on this page. It must answer at once (Cancel), not open a box over the film. -->
+<script>
+  setTimeout(() => {
+    const f = document.createElement('iframe');
+    f.style.display = 'none';
+    document.body.appendChild(f);
+    const ok = f.contentWindow.confirm('Verify you are not a bot.');
+    f.contentWindow.alert('hello');
+    document.title = 'confirm:' + ok;
+  }, 300);
+</script>
+</body></html>

@@ -1,0 +1,18 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Video</title></head>
+<body>
+<!-- A fake player: duration/currentTime are stubbed so tests need no real media file -->
+<video id="v"></video>
+<nav><a href="list?page=2" class="pagination" rel="next" onclick="document.title='wrong';return false">Next page</a></nav>
+<script>
+  const v = document.getElementById('v');
+  let t = 50, paused = true, rate = 1, vol = 0.5;
+  Object.defineProperty(v, 'duration', { get: () => 100 });
+  Object.defineProperty(v, 'currentTime', { get: () => t, set: (x) => { t = x; } });
+  Object.defineProperty(v, 'paused', { get: () => paused });
+  Object.defineProperty(v, 'playbackRate', { get: () => rate, set: (x) => { rate = x; } });
+  Object.defineProperty(v, 'volume', { get: () => vol, set: (x) => { vol = x; } });
+  v.play = () => { paused = false; return Promise.resolve(); };
+  v.pause = () => { paused = true; };
+</script>
+</body></html>

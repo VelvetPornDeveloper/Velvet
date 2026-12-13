@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="page-dialog page-settings">
+<div class="settings-layout">
+  <nav class="settings-nav">
+    <h1 data-t="settings"></h1>
+    <a href="#sec-general" class="settings-link" data-section="sec-general"><span class="settings-icon" aria-hidden="true" data-icon="settings"></span><span data-t="settingsGeneral"></span></a>
+    <a href="#sec-playback" class="settings-link" data-section="sec-playback"><span class="settings-icon" aria-hidden="true" data-icon="play"></span><span data-t="settingsPlayback"></span></a>
+    <a href="#sec-services" class="settings-link" data-section="sec-services"><span class="settings-icon" aria-hidden="true" data-icon="search"></span><span data-t="settingsServices"></span></a>
+    <a href="#sec-network" class="settings-link" data-section="sec-network"><span class="settings-icon" aria-hidden="true" data-icon="globe"></span><span data-t="settingsNetwork"></span></a>
+    <a href="#sec-sites" class="settings-link" data-section="sec-sites"><span class="settings-icon" aria-hidden="true" data-icon="globe"></span><span data-t="sites"></span></a>
+    <a href="#sec-privacy" class="settings-link" data-section="sec-privacy"><span class="settings-icon" aria-hidden="true" data-icon="lock"></span><span data-t="settingsPrivacy"></span></a>
+    <a href="#sec-data" class="settings-link" data-section="sec-data"><span class="settings-icon" aria-hidden="true" data-icon="cloud"></span><span data-t="settingsData"></span></a>
+    <a href="#sec-updates" class="settings-link" data-section="sec-updates"><span class="settings-icon" aria-hidden="true" data-icon="update"></span><span data-t="settingsUpdates"></span></a>
+  </nav>
+<main class="settings-main">
+  <section class="card" id="sec-general">
+    <h2 data-t="settingsGeneral"></h2>
+    <div class="card-body">
+      <div class="setting-row setting-stack">
+        <span class="setting-text"><span class="setting-name" data-t="profiles"></span><span class="desc" data-t="profileDesc"></span></span>
+        <div id="profileList" class="profile-list"></div>
+        <div class="row-actions">
+          <input id="profileName" class="text-input" maxlength="40" data-t-placeholder="profileName">
+          <button id="profileNew" class="btn-secondary" data-t="profileNew"></button>
+        </div>
+      </div>
+      <label class="setting-row">
+        <span class="setting-text"><span class="setting-name" data-t="theme"></span></span>
+        <select id="theme"><option value="system" data-t="themeSystem"></option><option value="dark" data-t="themeDark"></option><option value="light" data-t="themeLight"></option></select>
+      </label>
+      <label class="setting-row">
+        <span class="setting-text"><span class="setting-name" data-t="startup"></span></span>
+        <select id="startup"><option value="favorite" data-t="startupFavorite"></option><option value="last" data-t="startupLast"></option><option value="lastPage" data-t="startupLastPage"></option><option value="first" data-t="startupFirst"></option></select>
+      </label>
+    </div>
+  </section>
+
+  <section class="card" id="sec-playback">
+    <h2 data-t="settingsPlayback"></h2>
+    <div class="card-body">
+      <label class="setting-row">
+        <span class="setting-text"><span class="setting-name" data-t="autoClosePopups"></span><span class="desc" data-t="autoClosePopupsDesc"></span></span>
+        <input type="checkbox" id="autoClosePopups" class="switch">
+      </label>
+      <label class="setting-row">
+        <span class="setting-text"><span class="setting-name" data-t="bestQuality"></span><span class="desc" data-t="bestQualityDesc"></span></span>
+        <input type="checkbox" id="bestQuality" class="switch">
+      </label>
+      <label class="setting-row">
+        <span class="setting-text"><span class="setting-name" data-t="autoSkipAds"></span><span class="desc" data-t="autoSkipAdsDesc"></span></span>
+        <input type="checkbox" id="autoSkipAds" class="switch">
+      </label>
+      <label class="setting-row">
+        <span class="setting-text"><span class="setting-name" data-t="autoPlay"></span><span class="desc" data-t="autoPlayDesc"></span></span>
+        <input type="checkbox" id="autoPlay" class="switch">
+      </label>
+      <label class="setting-row">
+        <span class="setting-text"><span class="setting-name" data-t="keepVolume"></span><span class="desc" data-t="keepVolumeDesc"></span></span>
+        <input type="checkbox" id="keepVolume" class="switch">
+      </label>
+      <label class="setting-row">
+        <span class="setting-text"><span class="setting-name" data-t="playlistAutoNext"></span><span class="desc" data-t="playlistAutoNextDesc"></span></span>
+        <input type="checkbox" id="playlistAutoNext" class="switch">
+      </label>
+      <label class="setting-row">
+        <span class="setting-text"><span class="setting-name" data-t="adblock"></span><span class="desc" data-t="adblockDesc"></span></span>
+        <input type="checkbox" id="adblock" class="switch">
+      </label>
+      <label class="setting-row">
+        <span class="setting-text"><span class="setting-name" data-t="sleepAction"></span></span>
+        <select id="sleepAction"><option value="pause" data-t="sleepActionPause"></option><option value="quit" data-t="sleepActionQuit"></option></select>
+      </label>
+    </div>
+  </section>
+
+  <section class="card" id="sec-services">
+    <h2 data-t="settingsServices"></h2>
+    <div class="card-body">
+      <label class="setting-row">
+        <span class="setting-text"><span class="setting-name" data-t="searchConcurrency"></span><span class="desc" data-t="searchConcurrencyDesc"></span></span>
+        <select id="searchConcurrency"></select>
+      </label>
+      <label class="setting-row">
+        <span class="setting-text"><span class="setting-name" data-t="skipFailingSites"></span><span class="desc" data-t="skipFailingSitesDesc"></span></span>
+        <input type="checkbox" id="skipFailingSites" class="switch">
+      </label>
+      <div class="setting-row setting-stack">
+        <span class="setting-text"><span class="setting-name" data-t="excludeWords"></span><span class="desc" data-t="excludeWordsDesc"></span></span>
+        <input id="excludeWords" class="text-input" maxlength="2000" data-t-placeholder="excludeWordsHint">
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="sec-network">
+    <h2 data-t="settingsNetwork"></h2>
+    <div class="card-body">
+      <label class="setting-row">
+        <span class="setting-text"><span class="setting-name" data-t="dns"></span><span class="desc" data-t="dnsDesc"></span></span>
+        <select id="dns">
+          <option value="off" data-t="dnsOff"></option>
+          <option value="cloudflare">Cloudflare</option>
+          <option value="google">Google</option>
+          <option value="quad9">Quad9</option>
+          <option value="adguard">AdGuard</option>
+          <option value="custom" data-t="dnsCustom"></option>
+        </select>
+      </label>
+      <div class="setting-row setting-stack" id="dnsCustomRow" hidden>
+        <input id="dnsCustomUrl" class="text-input" maxlength="200" placeholder="https://dns.example/dns-query">
+        <span class="desc" id="dnsCustomError" hidden data-t="invalidAddress"></span>
+      </div>
+      <div class="setting-row setting-stack">
+        <span class="setting-text"><span class="setting-name" data-t="proxy"></span><span class="desc" data-t="proxyDesc"></span></span>
+        <input id="proxy" class="text-input" maxlength="200" placeholder="socks5://127.0.0.1:9050">
+        <span class="desc" id="proxyError" hidden data-t="invalidAddress"></span>
+      </div>
+      <label class="setting-row">
+        <span class="setting-text"><span class="setting-name" data-t="randomUserAgent"></span><span class="desc" data-t="randomUserAgentDesc"></span></span>
+        <input type="checkbox" id="randomUserAgent" class="switch">
+      </label>
+    </div>
+  </section>
+
+  <section class="card" id="sec-sites">
+    <h2 data-t="sites"></h2>
+    <div class="card-body">
+      <div class="setting-row setting-stack">
+        <span class="desc" data-t="sitesToggleDesc"></span>
+        <div class="health-row">
+          <button id="healthCheck" class="btn-secondary" data-t="healthCheck"></button>
+          <button id="healthRecheck" class="btn-secondary" hidden></button>
+          <span id="healthStatus" class="desc"></span>
+          <button id="healthDisable" class="btn-secondary" hidden></button>
+        </div>
+        <input id="siteFilter" class="text-input" type="search" data-t-placeholder="filterSites">
+        <div id="siteTree" class="site-tree"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="sec-privacy">
+    <h2 data-t="settingsPrivacy"></h2>
+    <div class="card-body">
+      <label class="setting-row">
+        <span class="setting-text"><span class="setting-name" data-t="saveHistory"></span><span class="desc" data-t="saveHistoryDesc"></span></span>
+        <input type="checkbox" id="saveHistory" class="switch">
+      </label>
+      <label class="setting-row">
+        <span class="setting-text"><span class="setting-name" data-t="privateMode"></span><span class="desc" data-t="privateModeDesc"></span></span>
+        <input type="checkbox" id="privateMode" class="switch">
+      </label>
+      <label class="setting-row">
+        <span class="setting-text"><span class="setting-name" data-t="neutralTitle"></span><span class="desc" data-t="neutralTitleDesc"></span></span>
+        <input type="checkbox" id="neutralTitle" class="switch">
+      </label>
+      <label class="setting-row" id="analyticsRow" hidden>
+        <span class="setting-text"><span class="setting-name" data-t="analytics"></span><span class="desc" data-t="analyticsDesc"></span></span>
+        <input type="checkbox" id="analytics" class="switch">
+      </label>
+      <div class="setting-row setting-stack">
+        <span class="setting-text"><span class="setting-name" data-t="parentalLock"></span><span class="desc" data-t="parentalLockDesc"></span></span>
+        <div class="row-actions">
+          <input id="newPin" class="text-input" type="password" inputmode="numeric" maxlength="8" autocomplete="off" data-t-placeholder="pinNew">
+          <button id="setPin" class="btn-secondary"></button>
+          <span id="pinStatus" class="desc"></span>
+        </div>
+        <div id="lockOptions" class="lock-options" hidden>
+          <label class="setting-row setting-inner">
+            <span class="setting-text"><span class="setting-name" data-t="pinOnOpen"></span><span class="desc" data-t="pinOnOpenDesc"></span></span>
+            <input type="checkbox" id="pinOnOpen" class="switch">
+          </label>
+          <label class="setting-row setting-inner">
+            <span class="setting-text"><span class="setting-name" data-t="idleLock"></span><span class="desc" data-t="idleLockDesc"></span></span>
+            <select id="idleLock">
+              <option value="0" data-t="idleLockOff"></option>
+              <option value="5" data-t="idleLock5"></option>
+              <option value="15" data-t="idleLock15"></option>
+              <option value="30" data-t="idleLock30"></option>
+            </select>
+          </label>
+          <span class="desc" data-t="lockedGroups"></span>
+          <div id="lockGroups" class="lock-groups"></div>
+          <div class="row-actions">
+            <button id="lockNow" class="btn-secondary" data-t="lockNow"></button>
+            <button id="clearPin" class="btn-secondary" data-t="pinRemove"></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="sec-data">
+    <h2 data-t="settingsData"></h2>
+    <div class="card-body">
+      <div class="setting-row setting-stack">
+        <span class="setting-text"><span class="setting-name" data-t="sync"></span><span class="desc" data-t="syncDesc"></span></span>
+        <div class="row-actions">
+          <button id="syncChoose" class="btn-secondary" data-t="syncChoose"></button>
+          <button id="syncNow" class="btn-secondary" data-t="syncNow" hidden></button>
+          <button id="syncOff" class="btn-secondary" data-t="syncOff" hidden></button>
+        </div>
+        <span id="syncStatus" class="desc sync-status"></span>
+      </div>
+      <div class="setting-row setting-stack">
+        <span class="setting-text"><span class="setting-name" data-t="backup"></span><span class="desc" data-t="backupDesc"></span></span>
+        <div class="row-actions">
+          <button id="backupExport" class="btn-secondary" data-t="backupExport"></button>
+          <button id="backupImport" class="btn-secondary" data-t="backupImport"></button>
+          <span id="backupStatus" class="desc"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="sec-updates">
+    <h2 data-t="settingsUpdates"></h2>
+    <div class="card-body">
+      <label class="setting-row">
+        <span class="setting-text"><span class="setting-name" data-t="checkUpdates"></span><span class="desc" data-t="checkUpdatesDesc"></span></span>
+        <input type="checkbox" id="checkUpdates" class="switch">
+      </label>
+      <div class="setting-row setting-stack">
+        <div class="update-row">
+          <button id="checkUpdate" class="btn-secondary" data-t="updateCheck"></button>
+          <span id="updateStatus" role="status"></span>
+          <button id="openUpdate" class="btn-primary" data-t="updateDownload" hidden></button>
+        </div>
+        <div id="updateNotes" class="update-notes" hidden></div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="dialog-footer"><button id="about" class="btn-secondary" data-t="about"></button><span class="spacer"></span><button id="close" class="btn-primary" data-t="close"></button></footer>
+</main>
+</div>
+<script src="scripts/icons.js"></script>
+<script src="scripts/shared.js"></script>
+<script src="scripts/settings.js"></script>
+</body>
+</html>

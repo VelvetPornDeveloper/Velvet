@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src https: http: data:; media-src https: http:; script-src 'self'">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="page-search">
+<header class="search-head">
+  <form id="form" class="search-form">
+    <input id="q" type="search" autocomplete="off" spellcheck="false" data-t-placeholder="searchPlaceholder">
+    <button id="go" type="submit" class="btn-primary" data-t="search"></button>
+    <button id="stop" type="button" class="btn-secondary" data-t="searchStop" hidden></button>
+    <button id="saveSearch" type="button" class="btn-secondary" data-t-title="saveSearch" data-icon="star"></button>
+  </form>
+  <div class="scope recent" id="savedRow" hidden>
+    <span class="scope-label" data-t="savedSearches"></span>
+    <span id="savedChips" class="scope-chips"></span>
+  </div>
+  <div class="scope recent" id="recentRow" hidden>
+    <span class="scope-label" data-t="recentSearches"></span>
+    <span id="recentChips" class="scope-chips"></span>
+    <button type="button" class="chip chip-ghost" id="clearRecent" data-t="clearRecent"></button>
+  </div>
+  <div class="scope" id="scope" role="group">
+    <span class="scope-label" data-t="searchIn"></span>
+    <button type="button" class="chip" id="allGroups" data-t="allGroups"></button>
+    <span id="groupChips" class="scope-chips"></span>
+  </div>
+  <div class="search-status">
+    <span id="progressPct" class="progress-pct"></span>
+    <div class="progress"><div id="bar"></div></div>
+    <span id="progress" class="progress-text"></span>
+    <span id="cachedNote" class="cached-note" hidden><span id="cachedText"></span> <button type="button" class="link-btn" id="refresh" data-t="refresh"></button></span>
+    <span class="spacer"></span>
+    <label class="sort-pick"><span data-t="sortBy"></span>
+      <select id="sortOrder">
+        <option value="relevance" data-t="sortRelevance"></option>
+        <option value="newest" data-t="sortNewest"></option>
+        <option value="views" data-t="sortViews"></option>
+        <option value="rating" data-t="sortRating"></option>
+        <option value="longest" data-t="sortLongest"></option>
+      </select>
+    </label>
+    <div class="view-switch" role="group">
+      <button type="button" class="chip" id="viewSites" data-t="groupBySite"></button>
+      <button type="button" class="chip" id="viewTitles" data-t="groupByTitle"></button>
+    </div>
+  </div>
+  <div class="scope filters" id="filters" role="group" hidden>
+    <span class="scope-label" data-t="filterDuration"></span>
+    <select id="durFilter">
+      <option value="any" data-t="durAny"></option>
+      <option value="short" data-t="durShort"></option>
+      <option value="mid" data-t="durMid"></option>
+      <option value="long" data-t="durLong"></option>
+    </select>
+    <label class="hd-filter"><input type="checkbox" id="hdOnly"> <span data-t="hdOnly"></span></label>
+    <button type="button" class="chip chip-ghost" id="clearFilters" data-t="clearFilters" hidden></button>
+  </div>
+  <p id="hint" class="desc" data-t="searchHint"></p>
+</header>
+<main class="search-results">
+  <section id="continueSection" hidden>
+    <h2 class="section-title" data-icon="playCircle"><span data-t="continueWatching"></span></h2>
+    <div id="continueList" class="result-row"></div>
+  </section>
+  <section id="titleSection" hidden>
+    <div id="titleGrid" class="result-grid"></div>
+  </section>
+  <section id="favSection" hidden>
+    <h2 class="section-title" data-icon="starFilled"><span data-t="favorites"></span></h2>
+    <div id="favList"></div>
+  </section>
+  <section id="otherSection" hidden>
+    <h2 class="section-title" data-t="searchOtherSites"></h2>
+    <div id="otherList"></div>
+  </section>
+  <button id="moreAll" type="button" class="btn-secondary more-all" data-t="searchMoreAll" hidden></button>
+  <p id="empty" class="empty" hidden data-t="searchNoResults"></p>
+</main>
+<script src="scripts/icons.js"></script>
+<script src="scripts/shared.js"></script>
+<script src="scripts/search.js"></script>
+</body>
+</html>

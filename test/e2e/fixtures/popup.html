@@ -1,0 +1,29 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Popups</title>
+<style>
+  .overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, .6); display: grid; place-items: center; }
+  .box { width: 420px; padding: 24px; background: #222; color: #fff; }
+</style></head>
+<body>
+<p>A site page with pop-ups that open by themselves.</p>
+<!-- 1. Welcome pop-up: closed with its ×; the Discord link must not be clicked -->
+<div class="overlay" id="welcome">
+  <div class="box" role="dialog" aria-modal="true">
+    <button aria-label="Close" onclick="document.getElementById('welcome').remove()">×</button>
+    <h2>Welcome to the site</h2>
+    <p>Questions go to our Discord.</p>
+    <a href="https://discord.gg/example" target="_blank" onclick="event.preventDefault(); document.body.dataset.discord = 'clicked'">Join Discord</a>
+  </div>
+</div>
+<!-- 2. Announcement with only a "Got it" button -->
+<div class="overlay" id="notice" style="z-index: 1">
+  <div class="box">
+    <p>Our new domain is example.org, bookmark it!</p>
+    <button onclick="document.getElementById('notice').remove()">Got it</button>
+  </div>
+</div>
+<!-- 3. A search dialog: has a search box, so it stays open -->
+<div class="overlay" id="search" style="z-index: 0">
+  <div class="box" role="dialog"><input type="search" placeholder="Search…"><p>Welcome back</p><button aria-label="Close">×</button></div>
+</div>
+</body></html>

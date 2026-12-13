@@ -1,0 +1,134 @@
+/* ==================== Toolbar (top bar of the main window). ==================== */
+
+.page-toolbar { height: 44px; overflow: hidden; user-select: none; }
+
+.bar {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 6px;
+  height: 44px;
+  padding: 0 8px;
+  border-bottom: 1px solid var(--border);
+  overflow: hidden;
+  > * { flex-shrink: 0; }
+  button { white-space: nowrap; }
+  /* These give way first when the window is narrow */
+  select { min-width: 140px; width: 220px; flex: 0 1 220px; }
+  /* Favorites that do not fit fade out at the end instead of being cut */
+  .tabs { flex: 1 1 0; min-width: 0; mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); }
+  select option:disabled { color: var(--text-faint); }
+  .plist { flex-shrink: 1; min-width: 0; }
+}
+[dir=rtl] .bar .tabs { mask-image: linear-gradient(to left, #000 calc(100% - 28px), transparent); }
+@media (max-width: 1250px) { .count, .bar .hint { display: none; } }
+@media (max-width: 1050px) { .bar .sep, .bar .nav #home { display: none; } }
+.nav button { font-size: 16px; padding: 0 7px; }
+[dir=rtl] .nav { transform: scaleX(-1); }
+.sep { width: 1px; height: 22px; background: var(--border); margin: 0 4px; }
+
+.icon-btn { font-size: 17px; color: var(--text-muted); }
+.fav.on { color: var(--star); }
+
+.hint { color: var(--text-hint); font-size: 12px; align-self: center; padding: 0 4px; }
+.count { color: var(--text-faint); font-size: 12px; white-space: nowrap; }
+
+.tabs {
+  display: flex; gap: 4px; overflow-x: auto; flex: 1;
+  &::-webkit-scrollbar { display: none; }
+}
+.tab {
+  flex-shrink: 0; white-space: nowrap; color: var(--text-muted);
+  &.active { background: var(--accent); color: #fff; }
+  &.active:hover { background: var(--accent-hover); }
+  &.down { opacity: .45; cursor: default; }
+  &.down:hover:not(:disabled) { background: transparent; }
+}
+
+.spin {
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--border-strong);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin .8s linear infinite;
+  visibility: hidden;
+  &.on { visibility: visible; }
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.icon-btn.on { color: var(--accent); background: var(--surface); }
+
+/* Playlist controls */
+.plist { display: flex; align-items: center; gap: 2px; padding: 0 6px; background: var(--surface); border-radius: var(--radius); }
+.plist-name { font-size: 12px; color: var(--text-muted); white-space: nowrap; max-width: 180px; overflow: hidden; text-overflow: ellipsis; }
+
+/* Always-visible search box */
+.bar-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 0 1 300px;
+  min-width: 140px;
+  input {
+    width: 100%;
+    height: 32px;
+    padding: 0 12px;
+    padding-inline-start: 32px;
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border-strong);
+    border-radius: 16px;
+    font: inherit;
+    &::placeholder { color: var(--text-faint); }
+    &:focus { outline: none; border-color: var(--accent); background: var(--surface-hover); }
+  }
+  &.on input { border-color: var(--accent); }
+}
+.bar-search-icon {
+  position: absolute;
+  inset-inline-start: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  font-size: 14px;
+  opacity: .7;
+  pointer-events: none;
+  .icon { vertical-align: 0; }
+}
+
+/* Notices */
+.toast {
+  font-size: 12px;
+  color: #fff;
+  background: var(--accent);
+  padding: 4px 10px;
+  border-radius: 12px;
+  white-space: nowrap;
+}
+
+/* ==================== Mini player ==================== */
+
+.mini-exit { display: none; }
+.mini-mode {
+  .bar > :not(.mini-exit) { display: none !important; }
+  .mini-exit { display: inline-flex; margin-inline-start: auto; }
+}
+
+/* Sleep timer button: minutes left as a small badge */
+.sleep-btn {
+  position: relative; width: auto; min-width: 32px; gap: 2px; display: inline-flex; align-items: center; justify-content: center;
+  &.on { color: var(--accent); }
+}
+.sleep-left { font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; }
+/* The countdown and notices stay visible in the mini player */
+.mini-mode .bar > .toast:not([hidden]) { display: flex !important; }
+/* Back to the search results (after opening a result) */
+.nav .results-btn { font-size: 12px; padding: 0 10px; white-space: nowrap; }
+
+/* Toolbar icons: 18px, centred */
+.bar button > .icon { width: 18px; height: 18px; vertical-align: middle; }
+.bar #prev > .icon, .bar #next > .icon { width: 16px; height: 16px; }
+.bar .results-btn { display: inline-flex; align-items: center; gap: 4px; }
+.bar .results-btn > .icon { width: 15px; height: 15px; }
+.bar .results-btn[hidden] { display: none; }
+.plist button > .icon { width: 15px; height: 15px; }

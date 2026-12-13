@@ -1,0 +1,184 @@
+# Builds the Linux, Windows and macOS packages on their own systems and attaches them to the run.
+# A GitHub release is published when:
+#   - a commit is pushed to main and the version in package.json has no v<version> tag yet, or
+#   - a v* tag is pushed.
+# Manual runs (workflow_dispatch) only build. macOS builds are signed and notarized when the
+# signing secrets are set, ad-hoc signed otherwise.
+# latest*.yml and *.blockmap are the feed the in-app updater (electron-updater) reads.
+name: Build packages
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      build: ${{ steps.decide.outputs.build }}
+      release: ${{ steps.decide.outputs.release }}
+      tag: ${{ steps.decide.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: decide
+        shell: bash
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            echo "Tag push: release $GITHUB_REF_NAME"
+            { echo "build=true"; echo "release=true"; echo "tag=$GITHUB_REF_NAME"; } >> "$GITHUB_OUTPUT"
+          elif [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
+            echo "Manual run: build only"
+            { echo "build=true"; echo "release=false"; } >> "$GITHUB_OUTPUT"
+          else
+            tag="v$(node -p "require('./package.json').version")"
+            if git ls-remote --exit-code --tags origin "refs/tags/$tag" > /dev/null; then
+              echo "$tag already exists: nothing to release"
+              { echo "build=false"; echo "release=false"; } >> "$GITHUB_OUTPUT"
+            else
+              echo "New version: release $tag"
+              { echo "build=true"; echo "release=true"; echo "tag=$tag"; } >> "$GITHUB_OUTPUT"
+            fi
+          fi
+
+  build:
+    needs: check
+    if: needs.check.outputs.build == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            cmd: npx electron-builder --linux AppImage deb --x64 --publish never
+          - os: windows-latest
+            cmd: npx electron-builder --win --publish never
+          - os: macos-latest
+            cmd: npx electron-builder --mac --publish never
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      # The Electron end-to-end test needs a display: a virtual one on Linux. Ubuntu 24.04 blocks
+      # the unprivileged user namespaces Chromium's sandbox uses unless AppArmor allows them.
+      - name: End-to-end test
+        if: runner.os == 'Linux'
+        run: |
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          xvfb-run -a npm run test:e2e
+      # Bakes the Google Analytics settings into the package (read by src/data/analytics.js).
+      # Without these secrets the file is not written and analytics stays off.
+      - name: Write analytics config
+        shell: bash
+        env:
+          GA_ID: ${{ secrets.VELVET_GA_ID }}
+          GA_SECRET: ${{ secrets.VELVET_GA_SECRET }}
+        run: |
+          if [[ -n "$GA_ID" && -n "$GA_SECRET" ]]; then
+            node -e 'require("fs").writeFileSync("src/data/analytics.local.json", JSON.stringify({ measurementId: process.env.GA_ID, apiSecret: process.env.GA_SECRET }))'
+            echo "Analytics config written"
+          else
+            echo "::warning::VELVET_GA_ID / VELVET_GA_SECRET not set: analytics is off in this build"
+          fi
+      # macOS: signed with the Developer ID certificate and notarized by Apple when the MAC_* and
+      # APPLE_* secrets are set; otherwise ad-hoc signed as before.
+      - name: Build
+        shell: bash
+        env:
+          CMD: ${{ matrix.cmd }}
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+          MAC_CERT_P12_BASE64: ${{ secrets.MAC_CERT_P12_BASE64 }}
+          MAC_CERT_PASSWORD: ${{ secrets.MAC_CERT_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          cmd="$CMD"
+          if [[ "$RUNNER_OS" == "macOS" ]]; then
+            if [[ -n "$MAC_CERT_P12_BASE64" && -n "$APPLE_ID" && -n "$APPLE_APP_SPECIFIC_PASSWORD" && -n "$APPLE_TEAM_ID" ]]; then
+              echo "Signing with the Developer ID certificate and notarizing"
+              export CSC_LINK="$MAC_CERT_P12_BASE64" CSC_KEY_PASSWORD="$MAC_CERT_PASSWORD"
+              cmd+=" -c.mac.identity=$APPLE_TEAM_ID -c.mac.hardenedRuntime=true -c.mac.notarize=true -c.extraMetadata.velvetSigned=true"
+            else
+              echo "::warning::macOS signing secrets are not set: the app is ad-hoc signed and not notarized"
+            fi
+          fi
+          unset MAC_CERT_P12_BASE64 MAC_CERT_PASSWORD
+          eval "$cmd"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: velvet-${{ matrix.os }}
+          path: |
+            dist/*.AppImage
+            dist/*.deb
+            dist/*.exe
+            dist/*.dmg
+            dist/*.zip
+            dist/*.blockmap
+            dist/latest*.yml
+          if-no-files-found: error
+
+  # The end-to-end test on Windows and macOS (Linux runs it in the build job). It does not hold
+  # back the release: a failure here shows a platform problem without blocking the other systems.
+  e2e:
+    needs: check
+    if: needs.check.outputs.build == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: End-to-end test
+        run: npm run test:e2e
+
+  # Publishes once, after every platform built, so a failed build never leaves a partial release.
+  release:
+    needs: [check, build]
+    if: needs.check.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      # Full history: the notes list the commits since the previous tag
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      # Shown on the release page and in the app's update prompt
+      - name: Write release notes
+        run: scripts/release-notes.sh "${{ needs.check.outputs.tag }}" "$GITHUB_SHA" | tee release-notes.md
+      - uses: actions/download-artifact@v7
+        with:
+          path: dist
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ needs.check.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          name: Velvet ${{ needs.check.outputs.tag }}
+          body_path: release-notes.md
+          files: |
+            dist/*.AppImage
+            dist/*.deb
+            dist/*.exe
+            dist/*.dmg
+            dist/*.zip
+            dist/*.blockmap
+            dist/latest*.yml
