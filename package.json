@@ -1,6 +1,6 @@
 {
   "name": "velvet",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "Adult video site browser that blocks popups and ads",
   "main": "src/main/index.js",
   "scripts": {
