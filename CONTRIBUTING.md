@@ -29,10 +29,7 @@ Packaging scripts are in `package.json` (`npm run dist:linux`, `dist:win`, `dist
 - **English in the code.** Code, comments, identifiers, log messages and commit messages are written in English.
 - **English only.** Text shown in the app comes from `src/locales/en.json`, never hard-coded. The app has
   no other languages.
-- **Privacy.** No telemetry beyond the anonymous statistics described in
-  [README.md](README.md#privacy) (optional, Google Analytics 4, same consent for error
-  reports). Never send URLs or search text, never write search history to disk, and keep file paths,
-  addresses and ids out of error reports.
+- **Privacy.** No analytics, telemetry or error reporting. Never write search history to disk.
 - Keep pull requests focused: one fix or feature per pull request.
 
 ## Adding or fixing a site

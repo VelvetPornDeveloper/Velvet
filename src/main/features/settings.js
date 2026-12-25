@@ -5,6 +5,7 @@ const i18n = require('../i18n');
 const settingsStore = require('../settings');
 const { sites } = require('../catalog');
 const { setAdblock } = require('../security');
+const { cleanProxy } = require('../services/proxy');
 
 const { settings, STARTUP_MODES } = settingsStore;
 
@@ -43,11 +44,17 @@ function setSetting(key, value) {
       settings.dnsCustom = value;
       break;
     case 'proxy':
-      if (typeof value !== 'string' || value.length > 200) return;
-      value = value.trim();
-      if (value && !/^(socks5|socks4|socks|http|https):\/\/[\w.-]+(:\d{1,5})?$/i.test(value)) return;
+      value = cleanProxy(value);
+      if (value === null) return;
       settings.proxy = value;
       break;
+    case 'proxyAuth': {
+      const { user, pass } = value || {};
+      if (![user, pass].every((v) => typeof v === 'string' && v.length <= 200)) return;
+      settings.proxyUser = user.trim();
+      settings.proxyPass = settings.proxyUser ? pass : '';
+      break;
+    }
     case 'excludeWords':
       if (!Array.isArray(value)) return;
       settings.excludeWords = [...new Set(value.filter((w) => typeof w === 'string')
@@ -76,10 +83,6 @@ function setSetting(key, value) {
     case 'searchView':
       if (value !== 'sites' && value !== 'titles') return;
       settings.searchView = value;
-      break;
-    case 'analytics':
-      settings.analytics = !!value;
-      if (!value) require('../analytics').onDisabled();
       break;
     case 'theme':
       if (!['system', 'dark', 'light'].includes(value)) return;
@@ -133,7 +136,8 @@ function setSetting(key, value) {
 
 function registerSettings() {
   ipcMain.handle('i18n', () => i18n.payload());
-  ipcMain.handle('settings', () => ({ settings, languages: i18n.languages, analyticsAvailable: require('../analytics').configured() }));
+  ipcMain.handle('settings', () => ({ settings, languages: i18n.languages }));
+  ipcMain.handle('test-connection', () => require('./network').testConnection());
   ipcMain.on('set-setting', (_e, key, value) => setSetting(key, value));
 }
 

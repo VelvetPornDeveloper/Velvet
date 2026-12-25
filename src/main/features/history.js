@@ -10,8 +10,6 @@ const POLL_MS = 5000;
 const MAX_STEP_SEC = 15; // more than this between polls = a seek, not watching
 const RESUME_WINDOW_MS = 3 * 60000; // keep retrying the seek for this long
 const MIN_RESUME_SEC = 30;
-const COUNT_VIEW_SEC = 120; // real playback needed before a page counts as one view
-const analytics = require('../analytics');
 
 const { videoScript, findVideo: findVideoIn } = require('../services/video');
 
@@ -29,8 +27,6 @@ function registerHistory({ ui, nav, historyStore: history, statsStore: stats }) 
   let pageKey = null;       // history URL of the page being watched
   let sample = null;        // { key, t } last playback position, for watch-time statistics
   const finishedKeys = new Set(); // pages already counted as finished
-  const viewed = new Map();       // page -> seconds played, until it is counted as a view
-  const countedKeys = new Set();  // pages already sent as a view in this run
   let pendingResume = null; // { url, pos, until, toasted }
 
   // Video pages only: not the site's home page or its search pages
@@ -61,17 +57,6 @@ function registerHistory({ ui, nav, historyStore: history, statsStore: stats }) 
   // Turning history off stops tracking the current page
   bus.on('setting', (key) => { if ((key === 'saveHistory' || key === 'privateMode') && (!settings.saveHistory || settings.privateMode)) { pageKey = null; pendingResume = null; } });
 
-  // Anonymous view count per site: once per page per run, after real playback. Only the site's
-  // name is sent (as the GA page title); the address and the page title never are
-  const countView = (key, played) => {
-    viewed.set(key, played);
-    if (played < COUNT_VIEW_SEC) return;
-    countedKeys.add(key);
-    viewed.delete(key);
-    const site = nav.current.name;
-    analytics.trackUnlinked('page_view', { page_title: site, page_location: 'app://velvet/watch', site });
-  };
-
   // Resume to the saved position if needed, otherwise save the current position
   let polling = false;
   setInterval(async () => {
@@ -97,7 +82,6 @@ function registerHistory({ ui, nav, historyStore: history, statsStore: stats }) 
         const delta = v.t - sample.t;
         if (delta > 0 && delta <= MAX_STEP_SEC) {
           stats.addTime(nav.current.name, delta);
-          if (!countedKeys.has(key)) countView(key, (viewed.get(key) || 0) + delta);
         }
       }
       sample = { key, t: v.t };

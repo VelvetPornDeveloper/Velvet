@@ -1,7 +1,6 @@
 // Which site is open, opening sites / pages, previous-next site, startup site.
 const { ipcMain } = require('electron');
 const bus = require('./bus');
-const analytics = require('./analytics');
 const settingsStore = require('./settings');
 const { sites, siteAllows, isUsable, byName, favorites } = require('./catalog');
 const { t } = require('./i18n');
@@ -35,7 +34,6 @@ function createNavigation(ui) {
     fromSearch = mark;
     if (mark) wc.once('did-navigate', () => { mark.index = wc.navigationHistory.getActiveIndex(); bus.emit('state'); });
     wc.loadURL(settings.lastUrl);
-    analytics.track('site_open', { site: current.name, group: current.group, deep_link: url ? 1 : 0 });
     bus.emit('state');
   }
 
@@ -69,7 +67,6 @@ function createNavigation(ui) {
         ses.clearStorageData({ origin: `${p}://${h}`, storages }).catch(() => {}))));
     } catch { /* cleared what could be cleared */ }
     ui.toToolbar('toast', '🧹 ' + t('siteDataCleared'));
-    analytics.track('reload_clean', { site: site.name });
     wc.reloadIgnoringCache();
   }
 

@@ -6,7 +6,7 @@ const crypto = require('crypto');
 const FORMAT = 'velvet-sync';
 const FILES = ['settings.json', 'favorites.json', 'library.json', 'history.json', 'stats.json', 'series.json'];
 // Settings that belong to one device and are neither sent nor replaced
-const LOCAL_SETTINGS = ['lastSite', 'lastUrl'];
+const LOCAL_SETTINGS = ['lastSite', 'lastUrl', 'proxyUser', 'proxyPass'];
 
 // Sync file name for a profile: the default profile, or the profile's name made file-safe
 function fileName(profile) {

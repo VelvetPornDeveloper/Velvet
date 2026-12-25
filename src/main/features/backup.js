@@ -4,7 +4,6 @@ const { app, ipcMain, dialog, BrowserWindow } = require('electron');
 const { t } = require('../i18n');
 const store = require('../store');
 const settingsStore = require('../settings');
-const analytics = require('../analytics');
 
 const FILES = ['settings.json', 'favorites.json', 'library.json', 'history.json', 'stats.json', 'series.json'];
 const FORMAT = 'velvet-backup';
@@ -25,9 +24,9 @@ function registerBackup({ historyStore, statsStore }) {
     if (canceled || !filePath) return { ok: false };
     const files = {};
     for (const f of FILES) files[f] = store.readJson(f, null);
+    if (files['settings.json']) delete files['settings.json'].proxyPass; // never in a plain file the user may share
     const data = { format: FORMAT, version: 1, app: app.getVersion(), createdAt: new Date().toISOString(), files };
     fs.writeFileSync(filePath, JSON.stringify(data, null, 2));
-    analytics.track('backup_export');
     return { ok: true, file: filePath };
   });
 

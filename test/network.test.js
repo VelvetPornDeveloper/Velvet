@@ -6,6 +6,8 @@ const Module = require('node:module');
 const resolverCalls = [];
 const appHandlers = {};
 let failResolver = false;
+const pages = [];
+let netFetch = async () => { throw new Error('offline'); };
 
 const makeSession = (name) => {
   const s = {
@@ -14,6 +16,8 @@ const makeSession = (name) => {
     // The new browser-identity hook registers itself on every session
     webRequest: { onBeforeSendHeaders(filter, fn) { s.headerHook = { filter, fn }; } },
     setProxy(config) { s.proxies.push(config); return Promise.resolve(); },
+    closed: 0,
+    closeAllConnections() { s.closed++; return Promise.resolve(); },
   };
   return s;
 };
@@ -28,6 +32,8 @@ Module._load = function (req, ...rest) {
         on: (event, fn) => { appHandlers[event] = fn; },
       },
       session: { defaultSession },
+      webContents: { getAllWebContents: () => pages },
+      net: { fetch: (...a) => netFetch(...a) },
     };
   }
   return origLoad.call(this, req, ...rest);
@@ -300,3 +306,54 @@ function withRandom(t, value) {
   settings.randomUserAgent = value;
   t.after(() => { settings.randomUserAgent = beforeValue; });
 }
+
+// ---------- Proxy: sign-in, leaks and the connection test ----------
+test('a new proxy closes open connections and keeps WebRTC inside the proxy', async (t) => {
+  t.after(() => { settings.proxy = ''; pages.length = 0; });
+  const policies = [];
+  pages.push({ setWebRTCIPHandlingPolicy: (p) => policies.push(p) });
+  const closed = defaultSession.closed;
+  settings.proxy = 'socks5://127.0.0.1:9050';
+  bus.emit('setting', 'proxy');
+  await new Promise((r) => setImmediate(r));
+  assert.deepEqual(policies, ['disable_non_proxied_udp']);
+  assert.equal(defaultSession.closed, closed + 1);
+
+  const page = { on() {}, setWebRTCIPHandlingPolicy: (p) => policies.push('new ' + p) };
+  appHandlers['web-contents-created']({}, page);
+  assert.equal(policies.at(-1), 'new disable_non_proxied_udp', 'pages opened later too');
+
+  settings.proxy = '';
+  bus.emit('setting', 'proxy');
+  assert.equal(policies.at(-1), 'default');
+});
+
+test('the password goes only to the proxy in the settings, a few times at most', (t) => {
+  t.after(() => Object.assign(settings, { proxy: '', proxyUser: '', proxyPass: '' }));
+  const ask = (auth, url = 'https://a.test/') => {
+    let given = null;
+    appHandlers.login({ preventDefault() {} }, null, { url }, { isProxy: true, host: 'proxy.example', ...auth }, (...a) => { given = a; });
+    return given;
+  };
+  Object.assign(settings, { proxy: 'http://proxy.example:8080', proxyUser: 'me', proxyPass: 'secret' });
+  bus.emit('setting', 'proxyAuth');
+  assert.deepEqual(ask({}), ['me', 'secret']);
+  assert.equal(ask({ isProxy: false }), null, 'a site that asks for a password gets nothing');
+  assert.equal(ask({ host: 'other.example' }), null, 'another proxy gets nothing');
+  for (let i = 0; i < 3; i++) ask({});
+  assert.equal(ask({}), null, 'wrong password: no endless loop');
+  bus.emit('setting', 'proxyAuth');
+  assert.deepEqual(ask({}), ['me', 'secret'], 'a changed password is tried again');
+  settings.proxyUser = '';
+  assert.equal(ask({}, 'https://b.test/'), null);
+});
+
+test('the connection test reports the address and Tor, or a failure', async () => {
+  netFetch = async () => ({ ok: true, json: async () => ({ IP: '192.0.2.7', IsTor: true }) });
+  const r = await network.testConnection();
+  assert.equal(r.ok, true);
+  assert.equal(r.ip, '192.0.2.7');
+  assert.equal(r.tor, true);
+  netFetch = async () => { throw new Error('refused'); };
+  assert.deepEqual(await network.testConnection(), { ok: false });
+});

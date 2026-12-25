@@ -21,8 +21,8 @@ app.commandLine.appendSwitch('disable-features', 'HardwareMediaKeyHandling');
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 // Windows shows notifications (sleep timer) only for an app with this id
 if (process.platform === 'win32') app.setAppUserModelId('app.velvet.browser');
-// Anonymous error reports (only with the user's consent to usage statistics)
-require('./error-report').installErrorReporting();
+// Errors are logged instead of opening Electron's error dialog; nothing is sent anywhere
+require('./error-log').installErrorLog();
 const bus = require('./bus');
 const settingsStore = require('./settings');
 const i18n = require('./i18n');
@@ -96,7 +96,7 @@ async function start() {
   // Each profile browses in its own session (cookies, logins, site storage)
   const profileId = store.getProfiles().active;
   const partition = profileId === store.DEFAULT_ID ? null : 'persist:profile-' + profileId;
-  require('./features/network').registerNetwork(); // DNS-over-HTTPS and proxy, before the sessions are used
+  await require('./features/network').registerNetwork(); // DNS-over-HTTPS and proxy, before the sessions are used
   await security.setupSession(partition ? session.fromPartition(partition) : session.defaultSession);
   security.guardWindows();
 
@@ -187,14 +187,6 @@ async function start() {
 
   rebuildMenu();
   nav.openStartupSite();
-
-  // ---------- Anonymous usage statistics ----------
-  const analytics = require('./analytics');
-  analytics.track('app_start', {
-    platform: process.platform, language: settings.language, profiles: store.getProfiles().list.length,
-    favorites: favorites.names().length,
-  });
-  app.on('before-quit', () => analytics.flush());
 }
 
 // Pages and hidden search windows can vanish while Electron still has a script request in flight;

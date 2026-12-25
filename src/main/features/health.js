@@ -27,7 +27,6 @@ function registerHealth({ ui }) {
     const st = health.status(name);
     if (st.s !== 'moved' || !moveSite(name, st.host)) return;
     health.setStatus(name, { s: 'ok' });
-    require('../analytics').track('site_fix_domain', { site: name });
     bus.emit('sites-changed');
   });
 

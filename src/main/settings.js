@@ -18,6 +18,8 @@ const DEFAULTS = {
   dns: 'off',              // DNS-over-HTTPS: off | cloudflare | google | quad9 | adguard | custom (features/network.js)
   dnsCustom: '',           // https://… DNS-over-HTTPS address when dns is 'custom'
   proxy: '',               // '' = system proxy settings, or socks5:// / socks4:// / http:// / https://host:port
+  proxyUser: '',           // sign-in for an http / https proxy
+  proxyPass: '',
   excludeWords: [],        // results whose title has any of these words are hidden (lower case)
   searchSort: 'relevance', // relevance | newest | views | rating | longest (search-engine.js SORTS)
   skipFailingSites: true,  // skip sites that gave nothing in recent searches (retried after 7 days)
@@ -34,7 +36,6 @@ const DEFAULTS = {
   playlistAutoNext: true,   // a playlist goes on to the next item when a video ends        // press the player's "Skip ad" button as soon as it can be pressed
   checkUpdates: true,       // look for a new version on GitHub at startup and once a day
   skippedVersion: '',       // version the user chose to skip in the update prompt
-  analytics: true,         // anonymous usage statistics; on by default, can be turned off in settings
 };
 const STARTUP_MODES = ['favorite', 'last', 'lastPage', 'first'];
 

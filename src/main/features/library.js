@@ -2,7 +2,6 @@
 const fs = require('fs');
 const path = require('path');
 const { app, ipcMain, Menu, BrowserWindow, dialog } = require('electron');
-const analytics = require('../analytics');
 const playlistFile = require('../services/playlist-file');
 const bus = require('../bus');
 const { t } = require('../i18n');
@@ -105,7 +104,6 @@ function registerLibrary({ ui, nav, historyStore, statsStore }) {
     });
     if (canceled || !filePath) return { ok: false };
     fs.writeFileSync(filePath, JSON.stringify(playlistFile.toFile(p), null, 2));
-    analytics.track('playlist_export', { items: p.items.length });
     return { ok: true, file: filePath };
   });
   ipcMain.handle('playlist-import', async (e, filePath) => {
@@ -125,7 +123,6 @@ function registerLibrary({ ui, nav, historyStore, statsStore }) {
     }
     const name = playlistFile.uniqueName(parsed.name || t('newPlaylist'), library.get().playlists.map((p) => p.name));
     const id = library.importPlaylist(name, parsed.items);
-    analytics.track('playlist_import', { items: parsed.items.length, pending: parsed.pending, skipped: parsed.skipped });
     broadcast();
     return { ok: true, id, name, count: parsed.items.length - parsed.pending, pending: parsed.pending, skipped: parsed.skipped };
   });

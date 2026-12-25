@@ -115,10 +115,30 @@
         <input id="dnsCustomUrl" class="text-input" maxlength="200" placeholder="https://dns.example/dns-query">
         <span class="desc" id="dnsCustomError" hidden data-t="invalidAddress"></span>
       </div>
-      <div class="setting-row setting-stack">
+      <label class="setting-row">
         <span class="setting-text"><span class="setting-name" data-t="proxy"></span><span class="desc" data-t="proxyDesc"></span></span>
-        <input id="proxy" class="text-input" maxlength="200" placeholder="socks5://127.0.0.1:9050">
+        <select id="proxyType">
+          <option value="system" data-t="proxySystem"></option>
+          <option value="tor">Tor</option>
+          <option value="socks5">SOCKS5</option>
+          <option value="http">HTTP</option>
+          <option value="https">HTTPS</option>
+          <option value="socks4">SOCKS4</option>
+        </select>
+      </label>
+      <div class="setting-row setting-stack" id="proxyRow" hidden>
+        <input id="proxyAddress" class="text-input" maxlength="190" spellcheck="false" data-t-placeholder="proxyAddress">
         <span class="desc" id="proxyError" hidden data-t="invalidAddress"></span>
+        <span class="desc" id="proxyTorHint" hidden data-t="proxyTorHint"></span>
+        <span class="desc" id="proxySocksHint" hidden data-t="proxySocksHint"></span>
+        <div class="row-actions" id="proxyAuthRow" hidden>
+          <input id="proxyUser" class="text-input" maxlength="200" spellcheck="false" autocomplete="off" data-t-placeholder="proxyUser">
+          <input id="proxyPass" class="text-input" type="password" maxlength="200" autocomplete="off" data-t-placeholder="proxyPass">
+        </div>
+      </div>
+      <div class="setting-row">
+        <span class="setting-text"><span class="setting-name" data-t="testConnection"></span><span class="desc" id="testResult" role="status" data-t="testConnectionDesc"></span></span>
+        <button type="button" class="btn-secondary" id="testConnection" data-t="testConnectionRun"></button>
       </div>
       <label class="setting-row">
         <span class="setting-text"><span class="setting-name" data-t="randomUserAgent"></span><span class="desc" data-t="randomUserAgentDesc"></span></span>
@@ -158,10 +178,6 @@
       <label class="setting-row">
         <span class="setting-text"><span class="setting-name" data-t="neutralTitle"></span><span class="desc" data-t="neutralTitleDesc"></span></span>
         <input type="checkbox" id="neutralTitle" class="switch">
-      </label>
-      <label class="setting-row" id="analyticsRow" hidden>
-        <span class="setting-text"><span class="setting-name" data-t="analytics"></span><span class="desc" data-t="analyticsDesc"></span></span>
-        <input type="checkbox" id="analytics" class="switch">
       </label>
       <div class="setting-row setting-stack">
         <span class="setting-text"><span class="setting-name" data-t="parentalLock"></span><span class="desc" data-t="parentalLockDesc"></span></span>

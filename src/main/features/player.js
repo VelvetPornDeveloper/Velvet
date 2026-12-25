@@ -2,7 +2,6 @@
 const { ipcMain } = require('electron');
 const { t } = require('../i18n');
 const { togglePip, controlVideo } = require('../services/video');
-const analytics = require('../analytics');
 const bus = require('../bus');
 
 const fmt = (sec) => {
@@ -42,14 +41,12 @@ function registerPlayer({ ui }) {
   // Native picture-in-picture; falls back to the mini player when the page refuses
   const pip = async () => {
     const r = await togglePip(ui.wc);
-    analytics.track('pip', { result: r });
     if (r === 'none') ui.toToolbar('toast', t('noVideo'));
     else if (r === 'fail') ui.toggleMini();
   };
   ipcMain.on('pip', pip);
-  ipcMain.on('mini', () => { analytics.track('mini_player'); ui.toggleMini(); });
+  ipcMain.on('mini', () => ui.toggleMini());
 
-  let lastTracked = 0;
   ui.wc.on('before-input-event', (e, input) => {
     if (input.type !== 'keyDown' || !input.control || input.shift || input.alt || input.meta) return;
     const key = KEYS[input.key];
@@ -58,7 +55,6 @@ function registerPlayer({ ui }) {
     const [action, value] = key;
     controlVideo(ui.wc, action, value).then((r) => {
       ui.toToolbar('toast', r ? { text: osd(action, r, value), ms: 1500 } : t('noVideo'));
-      if (r && Date.now() - lastTracked > 60000) { lastTracked = Date.now(); analytics.track('player_keys'); }
     });
   });
 

@@ -281,9 +281,7 @@ $('syncChoose').addEventListener('click', () => api.syncChoose().then(renderSync
 $('syncNow').addEventListener('click', () => api.syncNow().then(renderSync));
 $('syncOff').addEventListener('click', () => api.syncOff().then(renderSync));
 
-Promise.all([api.getSettings(), api.i18n(), api.sites()]).then(([{ settings, analyticsAvailable }, p, list]) => {
-  $('analyticsRow').hidden = !analyticsAvailable;
-  $('analytics').checked = settings.analytics === true;
+Promise.all([api.getSettings(), api.i18n(), api.sites()]).then(([{ settings }, p, list]) => {
   allSites = list.filter((s) => !s.removed);
   disabledGroups = new Set(settings.disabledGroups);
   disabledSites = new Set(settings.disabledSites);
@@ -299,7 +297,7 @@ Promise.all([api.getSettings(), api.i18n(), api.sites()]).then(([{ settings, ana
   $('dns').value = settings.dns || 'off';
   $('dnsCustomUrl').value = settings.dnsCustom || '';
   $('dnsCustomRow').hidden = $('dns').value !== 'custom';
-  $('proxy').value = settings.proxy || '';
+  showProxy(settings);
   $('randomUserAgent').checked = settings.randomUserAgent !== false;
   $('saveHistory').checked = settings.saveHistory;
   $('privateMode').checked = !!settings.privateMode;
@@ -376,7 +374,6 @@ $('excludeWords').addEventListener('change', (e) => {
 });
 // ---------- Network: DNS-over-HTTPS and proxy ----------
 const DOH_URL = /^https:\/\/[^\s/]+\/\S*$/;
-const PROXY_URL = /^(socks5|socks4|socks|http|https):\/\/[\w.-]+(:\d{1,5})?$/i;
 $('dns').addEventListener('change', (e) => {
   $('dnsCustomRow').hidden = e.target.value !== 'custom';
   if (e.target.value !== 'custom' || DOH_URL.test($('dnsCustomUrl').value.trim())) api.setSetting('dns', e.target.value);
@@ -390,15 +387,61 @@ $('dnsCustomUrl').addEventListener('change', (e) => {
   if ($('dns').value === 'custom' && v) api.setSetting('dns', 'custom');
 });
 $('randomUserAgent').addEventListener('change', (e) => api.setSetting('randomUserAgent', e.target.checked));
-$('proxy').addEventListener('change', (e) => {
-  const v = e.target.value.trim();
-  const ok = !v || PROXY_URL.test(v);
-  $('proxyError').hidden = ok;
-  if (ok) api.setSetting('proxy', v);
+// The proxy is stored as one address (socks5://127.0.0.1:9050); here it is a type and host:port.
+// Tor is a SOCKS5 proxy on this computer: port 9050 (Tor service) or 9150 (Tor Browser)
+const TOR_ADDRESS = '127.0.0.1:9050';
+const HOST_PORT = /^(\[[0-9a-f:.]+\]|[\w-]+(\.[\w-]+)*)(:\d{1,5})?$/i;
+const PROXY_EXAMPLES = { tor: TOR_ADDRESS, socks5: '127.0.0.1:1080', socks4: '127.0.0.1:1080', http: 'proxy.example:8080', https: 'proxy.example:443' };
+function showProxyFields() {
+  const type = $('proxyType').value;
+  $('proxyRow').hidden = type === 'system';
+  $('proxyAuthRow').hidden = type !== 'http' && type !== 'https';
+  $('proxyTorHint').hidden = type !== 'tor';
+  $('proxySocksHint').hidden = type !== 'socks5' && type !== 'socks4';
+  $('proxyAddress').placeholder = PROXY_EXAMPLES[type] || '';
+  $('proxyAddress').setAttribute('aria-label', T.proxyAddress);
+}
+function showProxy({ proxy, proxyUser, proxyPass }) {
+  const [, scheme = '', address = ''] = /^(\w+):\/\/(.*)$/.exec(proxy || '') || [];
+  const tor = scheme === 'socks5' && /^(127\.0\.0\.1|localhost):9[01]50$/.test(address);
+  $('proxyType').value = !scheme ? 'system' : tor ? 'tor' : scheme === 'socks' ? 'socks5' : scheme;
+  $('proxyAddress').value = address;
+  $('proxyUser').value = proxyUser || '';
+  $('proxyPass').value = proxyPass || '';
+  showProxyFields();
+}
+// True when what is on screen is valid (and now in use)
+function saveProxy() {
+  const type = $('proxyType').value;
+  // A pasted full address (http://host:port) works too: its scheme is dropped, the type counts
+  const address = $('proxyAddress').value.trim().replace(/^\w+:\/\//, '').replace(/\/$/, '');
+  const ok = type === 'system' || (HOST_PORT.test(address) && Number((/:(\d+)$/.exec(address) || [0, 1])[1]) <= 65535);
+  $('proxyError').hidden = ok || !address;
+  if (!ok) return false;
+  api.setSetting('proxy', type === 'system' ? '' : `${type === 'tor' ? 'socks5' : type}://${address}`);
+  return true;
+}
+$('proxyType').addEventListener('change', (e) => {
+  if (e.target.value === 'tor') $('proxyAddress').value = TOR_ADDRESS;
+  else if ($('proxyAddress').value === TOR_ADDRESS) $('proxyAddress').value = '';
+  showProxyFields();
+  saveProxy();
+});
+$('proxyAddress').addEventListener('change', saveProxy);
+const saveProxyAuth = () => api.setSetting('proxyAuth', { user: $('proxyUser').value, pass: $('proxyPass').value });
+$('proxyUser').addEventListener('change', saveProxyAuth);
+$('proxyPass').addEventListener('change', saveProxyAuth);
+$('testConnection').addEventListener('click', async () => {
+  const out = $('testResult');
+  if (!saveProxy()) { out.textContent = T.invalidAddress; return; }
+  $('testConnection').disabled = true;
+  out.textContent = T.testConnectionRunning;
+  const r = await api.testConnection();
+  $('testConnection').disabled = false;
+  out.textContent = !r.ok ? T.testConnectionFailed : (r.tor ? T.testConnectionTor : T.testConnectionOk).replace('{ip}', r.ip);
 });
 $('privateMode').addEventListener('change', (e) => api.setSetting('privateMode', e.target.checked));
 $('neutralTitle').addEventListener('change', (e) => api.setSetting('neutralTitle', e.target.checked));
-$('analytics').addEventListener('change', (e) => api.setSetting('analytics', e.target.checked));
 $('adblock').addEventListener('change', (e) => api.setSetting('adblock', e.target.checked));
 wireDialogClose();
 $('about').addEventListener('click', () => api.openAbout());

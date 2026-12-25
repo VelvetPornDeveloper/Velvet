@@ -7,8 +7,6 @@ const path = require('path');
 
 const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'velvet-e2e-'));
 process.env.VELVET_USER_DATA = dataDir;
-process.env.VELVET_GA_ID = '';     // never send statistics from tests
-process.env.VELVET_GA_SECRET = '';
 // Sync folder (Settings → Sync): "Sync now" must write the profile's file there
 const syncDir = fs.mkdtempSync(path.join(os.tmpdir(), 'velvet-e2e-sync-'));
 fs.writeFileSync(path.join(dataDir, 'sync.json'), JSON.stringify({ folder: syncDir }));
@@ -291,10 +289,6 @@ app.whenReady().then(async () => {
       check('right PIN opens settings', !!page('settings') && lock.isUnlocked());
     }
 
-    // Statistics carry the country of the system's region setting, never a made-up value
-    const { countryOf } = require('../../src/main/analytics');
-    const sysCountry = countryOf(app.getLocaleCountryCode());
-    check('analytics country from the region setting', countryOf('tr') === 'TR' && countryOf('419') === '' && countryOf('') === '' && /^([A-Z]{2})?$/.test(sysCountry), JSON.stringify(sysCountry));
     // A newer site list is used at once, without a restart: a new site shows up, a dropped one
     // goes, and every other site keeps its place (the toolbar's value is still the same site)
     {

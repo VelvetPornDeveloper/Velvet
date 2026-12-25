@@ -1,12 +1,13 @@
 # Velvet
 
-A desktop browser for adult video sites that **searches hundreds of sites at once** (790+ tube sites, full-length videos, JAV, hentai, gay & trans, VR and live cams) and blocks popups, redirects and ads. Built with Electron for Linux, Windows and macOS.
+A desktop browser for adult video sites that **searches hundreds of sites at once** (830+ tube sites, full-length videos, JAV, hentai, gay & trans, VR and live cams) and blocks popups, redirects and ads. Built with Electron for Linux, Windows and macOS.
 
 Adults only (18+). Every site in the list is a third-party site; Velvet does not host any content.
 
-- **Search hundreds of sites at once**: one query goes to all 790+ sites in parallel and the results stream into one screen, with saved searches, duration / HD filters and a way back to the results from any video
+- **Search hundreds of sites at once**: one query goes to all 830+ sites in parallel and the results stream into one screen, with saved searches, duration / HD filters and a way back to the results from any video
 - **Hands-free sites**: age checks, cookie banners (essential only), site pop-ups and video ads ("Skip ad") are answered automatically
 - **Playback**: autoplay, the same volume on every video, the highest quality, playlists that go on to the next video, picture-in-picture, mini player, media keys, sleep timer
+- **Proxy and Tor**: send everything through an HTTP, HTTPS or SOCKS5 proxy or Tor, with a connection test, plus DNS-over-HTTPS
 - **Privacy**: private mode (no history, cookies cleared on quit), boss key (`Ctrl+Shift+H`), neutral window title, profiles with a PIN and an idle lock
 - Continue watching, library and playlists, watch statistics, command palette (`Ctrl+P`), sync between computers through a cloud folder, daily site health check, in-app updates and dark / light themes
 
@@ -14,7 +15,7 @@ The interface is in English.
 
 ## Privacy
 
-Anonymous usage statistics use **Google Analytics 4** and are **optional**: on by default, can be turned off at any time in settings. Analytics stays off unless the build is given the Measurement Protocol API secret (`VELVET_GA_SECRET` or `src/data/analytics.local.json`). URLs and search text are never sent.
+Velvet has no analytics, telemetry or error reporting. History, statistics and settings stay on your computer. The app itself only goes online to check for a new version, load the site list and block lists, check whether sites work and, when you press the button, test your connection.
 
 ## Install
 

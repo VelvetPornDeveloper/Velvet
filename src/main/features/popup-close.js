@@ -1,7 +1,6 @@
 // Closes the site's own pop-up windows ("Welcome", "Join our Discord"…) that open by themselves.
 const { settings } = require('../settings');
 const { t } = require('../i18n');
-const analytics = require('../analytics');
 const { inFrames } = require('../services/video');
 const { closePopupScript, popupScript } = require('../services/popup-close');
 
@@ -19,7 +18,6 @@ function registerPopupClose({ ui, nav }) {
       const hit = await inFrames(ui.wc, closePopupScript, (r) => !!r, true);
       if (!hit) return;
       ui.toToolbar('toast', '✕ ' + t('popupClosed'));
-      analytics.track('popup_close', { site: nav.current.name });
     } finally { busy = false; }
   }, POLL_MS);
 
@@ -27,7 +25,6 @@ function registerPopupClose({ ui, nav }) {
   const closeNow = async () => {
     const hit = await inFrames(ui.wc, forceScript, (r) => !!r, true);
     ui.toToolbar('toast', hit ? '✕ ' + t('popupClosed') : t('noPopup'));
-    if (hit) analytics.track('popup_close', { site: nav.current.name, by: 'hand' });
   };
   return { closeNow };
 }

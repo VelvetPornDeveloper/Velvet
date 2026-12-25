@@ -28,7 +28,6 @@ const origLoad = Module._load;
 Module._load = function (req, ...rest) {
   if (req === 'electron') return electron;
   if (req === '@ghostery/adblocker-electron') return { ElectronBlocker: {} };
-  if (req === 'cross-fetch') return () => {};
   return origLoad.call(this, req, ...rest);
 };
 let catalog, settings, lock, setSetting, menu, i18n;

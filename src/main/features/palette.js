@@ -2,7 +2,6 @@
 const { ipcMain } = require('electron');
 const { t, groupLabel } = require('../i18n');
 const { sites, isUsable, favorites } = require('../catalog');
-const analytics = require('../analytics');
 
 const MAX_HISTORY = 80;
 
@@ -66,7 +65,6 @@ function registerPalette({ ui, nav, historyStore, library, profiles, dialogs, si
   ipcMain.handle('palette-items', () => buildItems());
   ipcMain.on('palette-run', (_e, id, query) => {
     ui.closePalette();
-    analytics.track('palette', { kind: String(id).split(':')[0] });
     if (id === 'search') return search.run(String(query || ''));
     const fn = actions.get(id);
     if (fn) fn();

@@ -17,7 +17,6 @@
   "license": "MIT",
   "dependencies": {
     "@ghostery/adblocker-electron": "^2.20.3",
-    "cross-fetch": "^4.1.0",
     "electron-updater": "^6.8.11"
   },
   "devDependencies": {
@@ -44,6 +43,7 @@
     },
     "files": [
       "src/**/*",
+      "!src/data/*.local.json",
       "package.json"
     ],
     "linux": {

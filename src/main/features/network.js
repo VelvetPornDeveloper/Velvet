@@ -1,9 +1,10 @@
 // Network: DNS-over-HTTPS and a proxy, so sites blocked by the ISP's DNS or network can be reached.
 // Both apply to every session (the profile's, search workers, health check) and change at once,
 // without a restart.
-const { app, session } = require('electron');
+const { app, session, webContents, net } = require('electron');
 const bus = require('../bus');
 const { settings } = require('../settings');
+const { parseProxy, canSignIn } = require('../services/proxy');
 
 // settings.dns: 'off' | one of these | 'custom' (settings.dnsCustom)
 const DOH_SERVERS = {
@@ -29,8 +30,74 @@ const proxyConfig = () => (settings.proxy
   ? { mode: 'fixed_servers', proxyRules: settings.proxy, proxyBypassRules: '<local>' }
   : { mode: 'system' });
 const sessions = new Set();
-const applyProxyTo = (s) => s.setProxy(proxyConfig()).catch((e) => console.error('Proxy could not be set:', e.message));
-const applyProxy = () => { for (const s of sessions) applyProxyTo(s); };
+const applyProxyTo = (s) => s.setProxy(proxyConfig()).then(() => signIn(s)).catch((e) => console.error('Proxy could not be set:', e.message));
+// Requests made by the app itself (updates, block lists, site check) never raise the app's 'login'
+// event. One request that answers the proxy's question makes the session remember the password.
+// Its address does not exist, so no site is contacted.
+const SIGN_IN_URL = 'http://velvet.invalid/';
+function signIn(s) {
+  if (!settings.proxyUser || !canSignIn(settings.proxy)) return null;
+  return new Promise((resolve) => {
+    const req = net.request({ url: SIGN_IN_URL, session: s, credentials: 'include' });
+    const timer = setTimeout(() => { req.abort(); resolve(); }, 5000);
+    const done = () => { clearTimeout(timer); resolve(); };
+    let asked = false;
+    req.on('login', (authInfo, callback) => {
+      if (asked || !isOurProxy(authInfo)) return callback();
+      asked = true;
+      callback(settings.proxyUser, settings.proxyPass || '');
+    });
+    req.on('response', (res) => { res.on('data', () => {}); res.on('error', () => {}); done(); });
+    req.on('error', done);
+    req.on('close', done);
+    req.end();
+  });
+}
+// WebRTC would show the real IP address past the proxy: with a proxy it may only go through it
+const webRtcPolicy = () => (settings.proxy ? 'disable_non_proxied_udp' : 'default');
+const protectWebRtc = (wc) => { try { wc.setWebRTCIPHandlingPolicy(webRtcPolicy()); } catch { /* closing */ } };
+const applyProxy = () => Promise.all([...sessions].map((s) => applyProxyTo(s)));
+let changing = Promise.resolve(); // a proxy change that is being applied
+async function changeProxy() {
+  for (const wc of webContents.getAllWebContents()) protectWebRtc(wc);
+  await applyProxy();
+  // Open connections would go on without the new proxy
+  await Promise.all([...sessions].map((s) => s.closeAllConnections().catch(() => {})));
+}
+
+// ---------- Proxy user name and password (HTTP / HTTPS proxies) ----------
+// Asked again and again when they are wrong: give up after a few tries in a short time
+const LOGIN_TRIES = 4;
+const LOGIN_WINDOW_MS = 10000;
+let logins = [];
+// Only the proxy set in the settings gets the password
+const isOurProxy = (authInfo) => authInfo.isProxy
+  && String(authInfo.host).toLowerCase() === parseProxy(settings.proxy).host.replace(/^\[|\]$/g, '');
+function onLogin(event, _wc, details, authInfo, callback) {
+  if (!settings.proxyUser || !canSignIn(settings.proxy) || !isOurProxy(authInfo)) return;
+  const url = String((details && details.url) || '');
+  const now = Date.now();
+  logins = logins.filter((l) => now - l.at < LOGIN_WINDOW_MS);
+  if (logins.filter((l) => l.url === url).length >= LOGIN_TRIES) return;
+  logins.push({ url, at: now });
+  event.preventDefault();
+  callback(settings.proxyUser, settings.proxyPass || '');
+}
+
+// Settings → "Test connection": the address sites see, and whether it is a Tor exit
+const TEST_URL = 'https://check.torproject.org/api/ip';
+async function testConnection({ timeoutMs = 20000 } = {}) {
+  await changing;
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  const t0 = Date.now();
+  try {
+    const r = await net.fetch(TEST_URL, { signal: ctrl.signal, cache: 'no-store' });
+    if (!r.ok) return { ok: false };
+    const { IP, IsTor } = await r.json();
+    return { ok: true, ip: String(IP || '').slice(0, 45), tor: IsTor === true, ms: Date.now() - t0 };
+  } catch { return { ok: false }; } finally { clearTimeout(timer); }
+}
 
 // ---------- A different browser identity (User-Agent) for each site ----------
 // Each site sees its own ordinary desktop Chrome or Edge, picked at random once per app run and
@@ -91,6 +158,7 @@ function hookIdentity(s) {
 // navigator.userAgent in the page matches the header
 function hookPages() {
   app.on('web-contents-created', (_e, wc) => {
+    protectWebRtc(wc);
     wc.on('did-start-navigation', (d) => {
       if (!d.isMainFrame || !useRandom() || !/^https?:/.test(d.url)) return;
       const id = identityFor(hostOf(d.url));
@@ -99,18 +167,22 @@ function hookPages() {
   });
 }
 
-// Call once the app is ready, before any window or session is created
+// Call once the app is ready, before any window or session is created. Resolves when the proxy is
+// in use: a request made before that would go out without it.
 function registerNetwork() {
   applyDns();
   sessions.add(session.defaultSession);
   hookIdentity(session.defaultSession);
   app.on('session-created', (s) => { sessions.add(s); applyProxyTo(s); hookIdentity(s); });
   hookPages();
-  applyProxy();
+  app.on('login', onLogin);
+  const ready = applyProxy();
   bus.on('setting', (key) => {
     if (key === 'dns' || key === 'dnsCustom') applyDns();
-    if (key === 'proxy') applyProxy();
+    if (key === 'proxy') changing = changeProxy();
+    if (key === 'proxyAuth') { logins = []; changing = changeProxy(); }
   });
+  return ready;
 }
 
-module.exports = { registerNetwork, DNS_MODES };
+module.exports = { registerNetwork, testConnection, DNS_MODES };

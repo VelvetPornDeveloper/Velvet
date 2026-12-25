@@ -17,6 +17,7 @@ contextBridge.exposeInMainWorld('api', {
   openSettings: () => ipcRenderer.send('open-settings'),
   getSettings: () => ipcRenderer.invoke('settings'),
   setSetting: (key, value) => ipcRenderer.send('set-setting', key, value),
+  testConnection: () => ipcRenderer.invoke('test-connection'),
   closeWindow: () => ipcRenderer.send('close-window'),
   // About
   openAbout: () => ipcRenderer.send('open-about'),

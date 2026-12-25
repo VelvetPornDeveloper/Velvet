@@ -78,20 +78,6 @@ jobs:
         run: |
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
           xvfb-run -a npm run test:e2e
-      # Bakes the Google Analytics settings into the package (read by src/data/analytics.js).
-      # Without these secrets the file is not written and analytics stays off.
-      - name: Write analytics config
-        shell: bash
-        env:
-          GA_ID: ${{ secrets.VELVET_GA_ID }}
-          GA_SECRET: ${{ secrets.VELVET_GA_SECRET }}
-        run: |
-          if [[ -n "$GA_ID" && -n "$GA_SECRET" ]]; then
-            node -e 'require("fs").writeFileSync("src/data/analytics.local.json", JSON.stringify({ measurementId: process.env.GA_ID, apiSecret: process.env.GA_SECRET }))'
-            echo "Analytics config written"
-          else
-            echo "::warning::VELVET_GA_ID / VELVET_GA_SECRET not set: analytics is off in this build"
-          fi
       # macOS: signed with the Developer ID certificate and notarized by Apple when the MAC_* and
       # APPLE_* secrets are set; otherwise ad-hoc signed as before.
       - name: Build

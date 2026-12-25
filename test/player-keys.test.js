@@ -19,7 +19,6 @@ Module._load = function (req, ...rest) {
       controlVideo: (...args) => { calls.push(args); return Promise.resolve(result); },
     };
   }
-  if (req === '../analytics') return { track() {} };
   return origLoad.call(this, req, ...rest);
 };
 let registerPlayer;

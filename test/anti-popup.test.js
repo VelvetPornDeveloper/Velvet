@@ -9,7 +9,6 @@ const load = () => {
   Module._load = function (req, ...rest) {
     if (req === 'electron') return { app: { on() {} }, session: {} };
     if (req === '@ghostery/adblocker-electron') return { ElectronBlocker: {} };
-    if (req === 'cross-fetch') return () => {};
     return orig.call(this, req, ...rest);
   };
   try { return require('../src/main/security').antiPopupScript; } finally { Module._load = orig; }

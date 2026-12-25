@@ -4,7 +4,6 @@ const fs = require('fs');
 const { app, ipcMain, dialog, BrowserWindow } = require('electron');
 const { t } = require('../i18n');
 const store = require('../store');
-const analytics = require('../analytics');
 const lock = require('../lock');
 const { requestPin } = require('../pin-prompt');
 
@@ -26,8 +25,6 @@ function registerProfiles() {
     // A profile protected with "PIN when opening" asks before switching
     if (lock.pinOnOpen(id) && !(await requestPin({ profileId: id, reason: 'pinProfile', parent: BrowserWindow.getFocusedWindow() || undefined }))) return;
     p.active = id;
-    analytics.track('profile_switch', { profiles: p.list.length });
-    analytics.flush();
     store.saveProfiles();
     // The PIN was just entered: the new instance must not ask again
     app.relaunch({ args: process.argv.slice(1).filter((a) => !a.startsWith('--profile-unlocked=')).concat('--profile-unlocked=' + id) });

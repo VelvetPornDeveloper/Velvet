@@ -1,7 +1,6 @@
 // Protection against popups, redirects, ads and unwanted windows.
-const { app } = require('electron');
+const { app, net } = require('electron');
 const { ElectronBlocker } = require('@ghostery/adblocker-electron');
-const fetch = require('cross-fetch');
 const { settings } = require('./settings');
 
 // Injected into every site page and iframe: neutralizes JS APIs used to open popups
@@ -51,7 +50,8 @@ async function setupSession(session) {
   ses.setPermissionRequestHandler((_wc, perm, cb) => cb(allowed.includes(perm)));
   ses.setPermissionCheckHandler((_wc, perm) => allowed.includes(perm));
   try {
-    blocker = await ElectronBlocker.fromPrebuiltAdsAndTracking(fetch);
+    // Electron's fetch, not Node's: it uses the proxy and the secure DNS from the settings
+    blocker = await ElectronBlocker.fromPrebuiltAdsAndTracking((url) => net.fetch(url));
     setAdblock(settings.adblock);
   } catch (e) {
     console.error('Failed to load adblocker:', e.message);

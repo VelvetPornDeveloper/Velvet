@@ -4,7 +4,6 @@
 const { app, ipcMain, Menu, Notification } = require('electron');
 const { t } = require('../i18n');
 const { settings } = require('../settings');
-const analytics = require('../analytics');
 const { createSleepTimer } = require('../services/sleep-timer');
 const { findVideo, controlVideo } = require('../services/video');
 
@@ -27,7 +26,6 @@ function registerSleepTimer({ ui }) {
     },
     onFire: async () => {
       firedAt = Date.now();
-      analytics.track('sleep_timer_fired', { action: settings.sleepAction });
       if (settings.sleepAction === 'quit') { app.quit(); return; }
       await controlVideo(ui.wc, 'pause');
       if (ui.win.isFullScreen()) ui.win.setFullScreen(false);
@@ -47,8 +45,8 @@ function registerSleepTimer({ ui }) {
     } finally { busy = false; }
   }, POLL_MS);
 
-  const start = (min) => { timer.start(min); analytics.track('sleep_timer', { minutes: min }); };
-  const endOfVideo = () => { timer.endOfVideo(); analytics.track('sleep_timer', { minutes: 0 }); };
+  const start = (min) => timer.start(min);
+  const endOfVideo = () => timer.endOfVideo();
 
   function showMenu() {
     const st = timer.status();

@@ -51,8 +51,6 @@ const origLoad = Module._load;
 Module._load = function (req, ...rest) {
   if (req === 'electron') return electron;
   if (req === '@ghostery/adblocker-electron') return { ElectronBlocker: {} };
-  if (req === 'cross-fetch') return () => {};
-  if (req === '../analytics') return { track() {}, configured: () => false };
   if (req === '../services/search-engine') return { createSearchEngine: () => makeEngine() };
   if (req === '../services/site-scores') return { createSiteScores: () => scores };
   return origLoad.call(this, req, ...rest);

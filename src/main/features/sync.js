@@ -10,7 +10,6 @@ const { app, ipcMain, dialog, BrowserWindow } = require('electron');
 const { t } = require('../i18n');
 const store = require('../store');
 const settingsStore = require('../settings');
-const analytics = require('../analytics');
 const sync = require('../services/sync-file');
 
 const CHECK_MS = 5 * 60 * 1000;
@@ -65,7 +64,6 @@ function registerSync({ ui, historyStore, statsStore }) {
     for (const [f, v] of Object.entries(files)) store.writeJson(f, v);
     Object.assign(pState(), { lastSyncedAt: remote.savedAt, lastHash: sync.hash({ ...local, ...files }) });
     saveState();
-    analytics.track('sync_load');
     // exit (not quit): before-quit handlers would overwrite the loaded files with in-memory data
     app.relaunch();
     app.exit(0);
@@ -135,7 +133,6 @@ function registerSync({ ui, historyStore, statsStore }) {
     // A new folder: whatever is there is unseen, so another device's file is offered
     for (const p of Object.values(state.profiles)) Object.assign(p, { lastSyncedAt: 0, lastHash: '' });
     saveState();
-    analytics.track('sync_on');
     run();
     return info();
   });

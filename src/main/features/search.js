@@ -12,7 +12,6 @@ const { ownWindows, antiPopupScript } = require('../security');
 const { createSearchEngine } = require('../services/search-engine');
 const { createSiteScores } = require('../services/site-scores');
 
-const analytics = require('../analytics');
 const bus = require('../bus');
 
 const MAX_RECENT = 30;
@@ -145,8 +144,7 @@ function registerSearch({ ui, nav }) {
 
     const key = keyOf(q);
     const known = recent.find((e) => e.key === key);
-    if (known && !fresh && (known.done || known === live)) { analytics.track('search', { sites: order.length, cached: 1 }); return replay(known); }
-    analytics.track('search', { sites: order.length, cached: 0 });
+    if (known && !fresh && (known.done || known === live)) return replay(known);
 
     if (live) { live.done = true; live.stopped = true; }
     const entry = { key, text, hide, begin: null, results: [], done: false, stopped: false, at: Date.now() };
@@ -195,7 +193,6 @@ function registerSearch({ ui, nav }) {
   ipcMain.handle('search-saved', () => readSaved());
   ipcMain.on('search-save', (_e, q, on) => {
     broadcastSaved(toggleSaved(q, on !== false));
-    analytics.track(on === false ? 'search_unsave' : 'search_save', {});
   });
   // ---------- More pages ----------
   // sites: site indexes, or null for every site that has results and another page
@@ -231,7 +228,6 @@ function registerSearch({ ui, nav }) {
       if (r.items.length) entry.results.push(res);
       if (recent[0] === entry) toSearch('search-result', res);
     }, () => { entry.loadingMore.clear(); });
-    analytics.track('search_more', { sites: requests.length });
   });
 
   // ---------- Watching saved searches ----------

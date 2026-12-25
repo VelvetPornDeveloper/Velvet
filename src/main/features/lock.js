@@ -4,7 +4,6 @@ const { ipcMain, BrowserWindow, powerMonitor } = require('electron');
 const bus = require('../bus');
 const lock = require('../lock');
 const { groupIds } = require('../catalog');
-const analytics = require('../analytics');
 const { t } = require('../i18n');
 
 const IDLE_POLL_MS = 15000;
@@ -19,7 +18,6 @@ function registerLock({ ui } = {}) {
   ipcMain.handle('lock-set-pin', (_e, pin) => {
     if (!allowed()) return { ok: false };
     const ok = lock.setPin(pin);
-    if (ok) analytics.track('parental_lock', { action: 'set' });
     return { ok, info: info() };
   });
   ipcMain.handle('lock-clear', () => {

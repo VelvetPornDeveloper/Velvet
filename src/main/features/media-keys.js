@@ -3,7 +3,6 @@
 // has a video, so other players keep them the rest of the time.
 const { globalShortcut, app } = require('electron');
 const { t } = require('../i18n');
-const analytics = require('../analytics');
 const { findVideo, controlVideo } = require('../services/video');
 
 const POLL_MS = 3000;
@@ -24,17 +23,14 @@ function registerMediaKeys({ ui, library }) {
     MediaPreviousTrack: () => (inPlaylist() ? library.playlistStep(-1) : control('seek', -10)),
   };
 
-  let taken = false, lastTracked = 0;
+  let taken = false;
   const take = (on) => {
     if (on === taken) return;
     taken = on;
     for (const key of KEYS) {
       try {
         if (!on) { globalShortcut.unregister(key); continue; }
-        globalShortcut.register(key, () => {
-          handlers[key]();
-          if (Date.now() - lastTracked > 60000) { lastTracked = Date.now(); analytics.track('media_keys'); }
-        });
+        globalShortcut.register(key, () => handlers[key]());
       } catch { /* key not available on this system */ }
     }
   };
