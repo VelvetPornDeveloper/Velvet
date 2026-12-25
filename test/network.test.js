@@ -216,6 +216,57 @@ test('a request from a page that is closing uses its own address', (t) => {
     webContents: { isDestroyed: () => true, getURL: () => { throw new Error('gone'); } },
   });
   assert.equal(closing.requestHeaders['User-Agent'], direct['User-Agent']);
+
+  // Still alive, but its address cannot be read: the request's own host is used
+  const unreadable = headersFor({
+    url: 'https://cdn.test/webm',
+    resourceType: 'media',
+    webContents: { isDestroyed: () => false, getURL: () => { throw new Error('not ready'); } },
+  });
+  assert.equal(unreadable.requestHeaders['User-Agent'], direct['User-Agent']);
+
+  const blank = headersFor({
+    url: 'https://cdn.test/blank',
+    resourceType: 'media',
+    webContents: { isDestroyed: () => false, getURL: () => '' },
+  });
+  assert.equal(blank.requestHeaders['User-Agent'], direct['User-Agent']);
+});
+
+test('a session that refuses the proxy does not stop the others', async () => {
+  reset();
+  settings.proxy = 'http://proxy.example:8080';
+  const origError = console.error;
+  const errors = [];
+  console.error = (...args) => errors.push(args.join(' '));
+  try {
+    let refuse = true;
+    const refusing = makeSession('refusing');
+    refusing.setProxy = () => {
+      if (!refuse) return Promise.resolve();
+      refuse = false;
+      return Promise.reject(new Error('proxy blocked'));
+    };
+    appHandlers['session-created'](refusing);
+
+    const other = makeSession('other');
+    appHandlers['session-created'](other);
+    await new Promise((r) => setImmediate(r));
+
+    assert.match(errors.join('\n'), /Proxy could not be set: proxy blocked/);
+    assert.deepEqual(other.proxies.at(-1), {
+      mode: 'fixed_servers',
+      proxyRules: 'http://proxy.example:8080',
+      proxyBypassRules: '<local>',
+    }, 'the next session still gets the proxy');
+
+    settings.proxy = '';
+    bus.emit('setting', 'proxy');
+    assert.deepEqual(other.proxies.at(-1), { mode: 'system' });
+  } finally {
+    console.error = origError;
+    settings.proxy = '';
+  }
 });
 
 test('the page gets the same User-Agent as its requests', (t) => {

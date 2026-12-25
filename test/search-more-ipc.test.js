@@ -31,11 +31,13 @@ const scores = {
 
 // The search engine is replaced: these tests are about the IPC side
 const engine = {
+  starts: [],
   start(q, order, onResult, onDone, concurrency, onActive, sort) {
     this.startArgs = { q, order, onResult, onDone, concurrency, onActive, sort };
+    this.starts.push(this.startArgs);
     return 7;
   },
-  stop() {},
+  stop() { this.stopCount = (this.stopCount || 0) + 1; },
   setConcurrency() {},
   setBackground(on) { (this.backgrounds = this.backgrounds || []).push(on); },
   more(q, requests, onResult, onDone) {
@@ -267,4 +269,120 @@ test('the result order is passed to the engine and is part of the search key', (
   send('search-start', 'sorted-query'); // another order is another search
   assert.equal(engine.startArgs.sort, 'views');
   assert.equal(beginOf().sort, 'views');
+});
+
+// ---------- Recent searches: replay, stop, forget and restore ----------
+test('a finished search is replayed from memory; fresh runs it again', () => {
+  send('search-start', 'replay-me');
+  const first = engine.startArgs;
+  first.onResult({ site: 0, items: [{ title: 'Replay', url: 'https://a.test/replay' }], page: 'https://a.test/page/1', status: 'ok', ms: 1 });
+  first.onDone({ id: 7 });
+
+  sent.length = 0;
+  engine.startArgs = null;
+  send('search-start', '  replay-me  ');
+  assert.equal(engine.startArgs, null, 'the engine does not run again');
+  const begin = sent.find((m) => m.ch === 'search-begin').payload;
+  assert.equal(begin.q, 'replay-me', 'the query is trimmed');
+  assert.equal(begin.cached, true);
+  assert.equal(sent.find((m) => m.ch === 'search-result').payload.items[0].url, 'https://a.test/replay');
+  assert.deepEqual(sent.find((m) => m.ch === 'search-done').payload, { id: 7, stopped: false });
+
+  send('search-start', 'replay-me', { fresh: true });
+  assert.ok(engine.startArgs, 'fresh ignores the memory');
+  assert.equal(engine.startArgs.q, 'replay-me');
+  engine.startArgs.onDone({ id: 8 });
+});
+
+test('stopping a search keeps what it found and marks it stopped', () => {
+  send('search-start', 'stop-me');
+  engine.startArgs.onResult({
+    site: 0,
+    items: [{ title: 'Half', url: 'https://a.test/half' }],
+    page: 'https://a.test/page/1',
+    status: 'ok',
+    ms: 3,
+  });
+  sent.length = 0;
+
+  const stops = engine.stopCount || 0;
+  send('search-stop');
+  assert.equal(engine.stopCount, stops + 1);
+  assert.deepEqual(sent.find((m) => m.ch === 'search-done').payload, { stopped: true });
+
+  const entry = handlers['search-recent']().find((x) => x.q === 'stop-me');
+  assert.equal(entry.done, true);
+  assert.equal(entry.stopped, true);
+  assert.equal(entry.found, 1, 'the result found before stopping is kept');
+});
+
+test('recent searches can be forgotten one by one or all at once', () => {
+  const finish = (q) => {
+    send('search-start', q);
+    engine.startArgs.onDone({ id: 7 });
+  };
+  finish('forget-a');
+  finish('forget-b');
+
+  const keyA = handlers['search-recent']().find((x) => x.q === 'forget-a').key;
+  send('search-forget', keyA);
+  let list = handlers['search-recent']();
+  assert.equal(list.some((x) => x.q === 'forget-a'), false);
+  assert.equal(list.some((x) => x.q === 'forget-b'), true);
+  assert.equal(sent.filter((m) => m.ch === 'search-recent').at(-1).payload.some((x) => x.q === 'forget-a'), false);
+
+  // The search that is running is kept when everything else is forgotten
+  send('search-start', 'forget-live');
+  const liveKey = handlers['search-recent']().find((x) => x.q === 'forget-live').key;
+  send('search-forget', liveKey);
+  assert.ok(handlers['search-recent']().some((x) => x.q === 'forget-live'), 'a running search is not forgotten');
+  send('search-forget');
+  assert.deepEqual(handlers['search-recent']().map((x) => x.q), ['forget-live']);
+
+  send('search-stop');
+  send('search-forget');
+  assert.deepEqual(handlers['search-recent'](), []);
+});
+
+test('restoring a remembered search shows it again without searching', () => {
+  send('search-start', 'restore-old');
+  engine.startArgs.onResult({
+    site: 0,
+    items: [{ title: 'Old', url: 'https://a.test/old' }],
+    page: 'https://a.test/old/2',
+    status: 'ok',
+    ms: 2,
+  });
+  engine.startArgs.onDone({ id: 7 });
+  const key = handlers['search-recent']().find((x) => x.q === 'restore-old').key;
+
+  send('search-start', 'restore-live');
+  const stops = engine.stopCount || 0;
+  sent.length = 0;
+  engine.startArgs = null;
+  send('search-restore', key);
+
+  assert.equal(engine.stopCount, stops + 1, 'the running search is stopped');
+  assert.equal(engine.startArgs, null, 'nothing new is searched');
+  const begin = sent.find((m) => m.ch === 'search-begin').payload;
+  assert.equal(begin.q, 'restore-old');
+  assert.equal(begin.cached, true);
+  assert.equal(sent.find((m) => m.ch === 'search-result').payload.items[0].url, 'https://a.test/old');
+  assert.deepEqual(sent.find((m) => m.ch === 'search-done').payload, { id: 7, stopped: false });
+
+  const live = handlers['search-recent']().find((x) => x.q === 'restore-live');
+  assert.equal(live.done, true);
+  assert.equal(live.stopped, true);
+
+  sent.length = 0;
+  send('search-restore', 'no-such-key');
+  assert.deepEqual(sent, []);
+  send('search-forget');
+});
+
+test('search-more does nothing when nothing is remembered', () => {
+  send('search-forget');
+  engine.moreCount = 0;
+  send('search-more', [0]);
+  assert.equal(engine.moreCount, 0);
 });

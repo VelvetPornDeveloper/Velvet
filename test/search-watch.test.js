@@ -36,6 +36,7 @@ const makeEngine = () => {
   const e = {
     starts: [], startArgs: null,
     start(q, order, onResult, onDone, concurrency, onActive, sort) {
+      if (this.throwNext) { this.throwNext = false; throw new Error('watch engine is down'); }
       this.startArgs = { q, order, onResult, onDone, concurrency, onActive, sort };
       this.starts.push(this.startArgs);
       return 7;
@@ -184,6 +185,80 @@ test('saved searches are checked in the background and new videos are announced'
   handlers['search-save']({}, 'cats', false);
   saved = readSaved();
   assert.equal(saved.some((x) => x.q.toLowerCase() === 'cats'), false);
+
+  // A saved search with no positive words is left alone instead of being "checked"
+  fs.writeFileSync(savedFile, JSON.stringify([
+    { q: '-anime -vr', at: Date.now() },
+    { q: 'birds', at: Date.now() },
+  ]));
+  const watchStarts = engines[1].starts.length;
+  t.mock.timers.tick(3 * 60 * 60 * 1000);
+  await flush();
+  assert.equal(engines[1].starts.length, watchStarts + 1, 'only the search with words is checked');
+  assert.equal(watchArgs().q, 'birds');
+  await answerWatch(['https://a.test/b1']);
+  saved = readSaved();
+  const skipped = saved.find((x) => x.q === '-anime -vr');
+  assert.equal(skipped.checkedAt, undefined, 'nothing to search for: not marked checked');
+  assert.equal(skipped.seen, undefined);
+  assert.ok(saved.find((x) => x.q === 'birds').checkedAt > 0);
+
+  // A check that fails is logged, not saved as done, and retried later
+  fs.writeFileSync(savedFile, JSON.stringify([{ q: 'birds', at: Date.now(), checkedAt: 0 }]));
+  engines[1].throwNext = true;
+  const origError = console.error;
+  const errors = [];
+  console.error = (...args) => errors.push(args.join(' '));
+  try {
+    t.mock.timers.tick(3 * 60 * 60 * 1000);
+    await flush();
+  } finally {
+    console.error = origError;
+  }
+  assert.match(errors.join('\n'), /saved search check failed: watch engine is down/);
+  assert.equal(readSaved()[0].checkedAt, 0, 'the failed check is not remembered as done');
+
+  t.mock.timers.tick(15 * 60 * 1000);
+  assert.equal(watchArgs().q, 'birds', 'the next interval tries again');
+  await answerWatch(['https://a.test/b1']);
+  assert.ok(readSaved()[0].checkedAt > 0);
+
+  // Only the newest 600 links are remembered, but every new one is counted
+  const many = Array.from({ length: 601 }, (_v, i) => `https://a.test/new/${i}`);
+  t.mock.timers.tick(3 * 60 * 60 * 1000);
+  assert.equal(watchArgs().q, 'birds');
+  await answerWatch(many);
+  saved = readSaved();
+  assert.equal(saved[0].seen.length, 600);
+  assert.ok(saved[0].seen.includes('https://a.test/new/0'));
+  assert.ok(!saved[0].seen.includes('https://a.test/new/600'));
+  assert.equal(saved[0].newCount, 601, 'all new videos are counted');
+  assert.equal(notifications.at(-1).body, '601 new videos for “birds”');
+});
+
+test('saved searches are trimmed, case-insensitive and kept to 100', () => {
+  const save = (q, on = true) => handlers['search-save']({}, q, on);
+  const listed = () => handlers['search-saved']({});
+
+  save('  keep-me  ');
+  assert.equal(listed()[0].q, 'keep-me', 'surrounding spaces are trimmed');
+
+  const before = fs.readFileSync(savedFile, 'utf8');
+  save('    ');
+  assert.equal(fs.readFileSync(savedFile, 'utf8'), before, 'an empty query changes nothing');
+
+  save('keep-me', false);
+  assert.equal(listed().some((x) => x.q.toLowerCase() === 'keep-me'), false);
+
+  save('KEEP-ME');
+  assert.equal(listed()[0].q, 'KEEP-ME', 'the new casing is kept');
+  assert.equal(listed().filter((x) => x.q.toLowerCase() === 'keep-me').length, 1, 'one entry per query');
+
+  for (let i = 0; i < 101; i++) save('bulk ' + i);
+  const list = listed();
+  assert.equal(list.length, 100, 'at most 100 saved searches');
+  assert.equal(list[0].q, 'bulk 100', 'the newest first');
+  assert.equal(list.some((x) => x.q.toLowerCase() === 'keep-me'), false, 'the oldest fall off');
 });
 
 test('similarQuery keeps the main words of a title', () => {
