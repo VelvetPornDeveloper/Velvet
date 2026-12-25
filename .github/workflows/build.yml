@@ -60,7 +60,9 @@ jobs:
             cmd: npx electron-builder --linux AppImage deb --x64 --publish never
           - os: windows-latest
             cmd: npx electron-builder --win --publish never
-          - os: macos-latest
+          # Intel: the free Apple silicon runners (macos-latest) can have no capacity for hours.
+          # The packages are for both processors either way.
+          - os: macos-26-intel
             cmd: npx electron-builder --mac --publish never
     runs-on: ${{ matrix.os }}
     steps:
@@ -124,7 +126,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest]
+        os: [windows-latest, macos-26-intel]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
